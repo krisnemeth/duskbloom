@@ -37,6 +37,23 @@ if arguments.count >= 3, arguments[1] == "--still" {
     exit(0)
 }
 
+// `Drift --video <out.mp4> <preset-id> [seconds]` renders a looping video
+// of a preset (and a poster .jpg beside it), for the website.
+if arguments.count >= 4, arguments[1] == "--video" {
+    guard let preset = Presets.all.first(where: { $0.id == arguments[3] }) else {
+        FileHandle.standardError.write("Unknown preset. Presets: \(Presets.all.map(\.id).joined(separator: ", "))\n".data(using: .utf8)!)
+        exit(1)
+    }
+    let seconds = arguments.count >= 5 ? Double(arguments[4]) ?? 12 : 12
+    do {
+        try VideoExport.render(engine: try Engine(), preset: preset, to: URL(fileURLWithPath: arguments[2]), seconds: seconds)
+        exit(0)
+    } catch {
+        FileHandle.standardError.write("video failed: \(error)\n".data(using: .utf8)!)
+        exit(1)
+    }
+}
+
 let app = NSApplication.shared
 let delegate = AppDelegate()
 app.delegate = delegate

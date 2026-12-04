@@ -124,6 +124,10 @@ make zip   # → dist/Drift.zip
 gh release create v0.2.0 dist/Drift.zip --title "Drift 0.2.0"
 ```
 
+## Website
+
+The landing page lives in [`site/`](site).
+
 ## Credits
 
 Gradient shader adapted from [Grainient](https://reactbits.dev/backgrounds/grainient)
