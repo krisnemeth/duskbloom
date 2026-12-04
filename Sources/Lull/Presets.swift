@@ -19,6 +19,16 @@ struct RGB: Equatable {
         RGB(r: r + (other.r - r) * t, g: g + (other.g - g) * t, b: b + (other.b - b) * t)
     }
 
+    init(_ color: NSColor) {
+        let c = color.usingColorSpace(.sRGB) ?? .black
+        r = Float(c.redComponent); g = Float(c.greenComponent); b = Float(c.blueComponent)
+    }
+
+    var hex: String {
+        func byte(_ v: Float) -> Int { Int((min(max(v, 0), 1) * 255).rounded()) }
+        return String(format: "#%02x%02x%02x", byte(r), byte(g), byte(b))
+    }
+
     var nsColor: NSColor {
         NSColor(srgbRed: CGFloat(r), green: CGFloat(g), blue: CGFloat(b), alpha: 1)
     }
@@ -49,32 +59,9 @@ struct Preset {
     let palette: Palette
 }
 
-enum Season: String, CaseIterable {
-    case winter, spring, summer, autumn
-
-    /// Northern-hemisphere meteorological seasons, by local month.
-    static func current(_ date: Date = Date()) -> Season {
-        switch Calendar.current.component(.month, from: date) {
-        case 12, 1, 2: return .winter
-        case 3...5: return .spring
-        case 6...8: return .summer
-        default: return .autumn
-        }
-    }
-
-    var presetID: String {
-        switch self {
-        case .winter: return "black-ice"
-        case .spring: return "wisteria-disco"
-        case .summer: return "lagoon"
-        case .autumn: return "maple-mayhem"
-        }
-    }
-}
-
 enum Presets {
-    /// Not a palette of its own: follows the season, like the portfolio.
-    static let seasonalID = "seasonal"
+    /// What a first launch shows.
+    static let defaultID = "wisteria-disco"
 
     // Palettes from the portfolio (src/lib/seasonal-palettes.ts), plus the
     // React Bits default.
@@ -88,11 +75,9 @@ enum Presets {
         Preset(id: "grainient", name: "Grainient", palette: Palette("#FF9FFC", "#5227FF", "#B497CF")),
     ]
 
-    /// The preset a stored ID shows today: the seasonal one resolves to
-    /// the current season's preset, and unknown IDs fall back to the first.
-    static func resolve(_ id: String, date: Date = Date()) -> Preset {
-        let target = id == seasonalID ? Season.current(date).presetID : id
-        return all.first { $0.id == target } ?? all[0]
+    /// A built-in preset by id; unknown ids get the default.
+    static func resolve(_ id: String) -> Preset {
+        all.first { $0.id == id } ?? all.first { $0.id == defaultID }!
     }
 
     /// A small horizontal swatch for menus.

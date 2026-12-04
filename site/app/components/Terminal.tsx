@@ -20,9 +20,9 @@ export default function Terminal() {
     const el = box.current;
     if (!el) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setTyped(INSTALL.length);
-      setLines(OUTPUT.length);
-      return;
+      // Show it all at once, after this render
+      const id = window.setTimeout(() => { setTyped(INSTALL.length); setLines(OUTPUT.length); }, 0);
+      return () => window.clearTimeout(id);
     }
     const timers: number[] = [];
     const io = new IntersectionObserver(([entry]) => {
@@ -47,7 +47,7 @@ export default function Terminal() {
   const finished = typed === INSTALL.length;
 
   return (
-    <div ref={box} className="stage overflow-hidden rounded-2xl shadow-[0_40px_80px_-30px_rgb(13_14_16/0.45)]">
+    <div ref={box} className="stage flex flex-col overflow-hidden rounded-2xl shadow-[0_40px_80px_-30px_rgb(13_14_16/0.45)]">
       {/* Title bar */}
       <div className="relative flex h-10 items-center border-b border-line bg-white/[0.03] px-4">
         <div className="flex gap-2" aria-hidden>
@@ -58,13 +58,20 @@ export default function Terminal() {
         <div className="absolute inset-x-0 text-center text-xs text-faint">zsh · ~</div>
         <button
           onClick={copy}
-          className="relative ml-auto rounded-md border border-line px-2.5 py-1 font-mono text-xs text-muted transition-colors hover:border-white/30 hover:text-text"
+          className="relative ml-auto rounded-full border border-line px-3 py-1 font-mono text-xs text-muted transition-colors hover:border-white/30 hover:text-text"
         >
           {copied ? "Copied ✓" : "Copy"}
         </button>
       </div>
-      {/* Session */}
-      <div className="px-5 py-5 font-mono text-[0.8125rem] leading-relaxed sm:text-sm">
+      {/* Session. The finished session is laid out invisibly underneath,
+          so the window keeps its final height while the demo types. */}
+      <div className="grid px-5 py-5 font-mono text-[0.8125rem] leading-relaxed sm:text-sm">
+        <div className="invisible col-start-1 row-start-1" aria-hidden>
+          <p className="break-all">~ ❯ {INSTALL}</p>
+          {OUTPUT.map((line) => <p key={line.text}>{line.text}</p>)}
+          <p>~ ❯ <span className="inline-block h-[1.1em] w-[0.55em]" /></p>
+        </div>
+        <div className="col-start-1 row-start-1">
         <p className="break-all">
           <span className="select-none text-faint">~ ❯ </span>
           <span className="sr-only">{INSTALL}</span>
@@ -82,6 +89,7 @@ export default function Terminal() {
             <span className="inline-block h-[1.1em] w-[0.55em] translate-y-[0.2em] animate-pulse bg-text/80" />
           </p>
         )}
+        </div>
       </div>
     </div>
   );

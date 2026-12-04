@@ -23,7 +23,7 @@ final class Settings {
 
     init() {
         defaults.register(defaults: [
-            Key.presetID: Presets.seasonalID,
+            Key.presetID: Presets.defaultID,
             Key.speed: 1.0,
             Key.fps: 30,
             Key.sharp: true,
@@ -42,6 +42,8 @@ final class Settings {
         static let sharp = "sharp"
         static let grain = "grain"
         static let style = "style"
+        static let customPalette = "customPalette"
+        static let customPresets = "customPresets"
         static let pauseOnBattery = "pauseOnBattery"
         static let paused = "paused"
         static let patternMode = "patternMode"
@@ -50,8 +52,50 @@ final class Settings {
     }
 
     var presetID: String {
-        get { defaults.string(forKey: Key.presetID) ?? Presets.seasonalID }
+        get {
+            let id = defaults.string(forKey: Key.presetID) ?? Presets.defaultID
+            // There used to be a Seasonal palette that followed the
+            // calendar; it stays on the one it was showing.
+            return id == "seasonal" ? Self.seasonalPresetID() : id
+        }
         set { defaults.set(newValue, forKey: Key.presetID) }
+    }
+
+    /// The user's own palettes, newest last. Before these, there was one
+    /// unnamed custom palette; it carries over as "My Colours".
+    var customPresets: [Preset] {
+        get {
+            if let data = defaults.data(forKey: Key.customPresets),
+               let stored = try? JSONDecoder().decode([StoredPreset].self, from: data) {
+                return stored.compactMap(\.preset)
+            }
+            if let hex = defaults.stringArray(forKey: Key.customPalette), hex.count == 3 {
+                return [Preset(id: "custom", name: "My Colours", palette: Palette(hex[0], hex[1], hex[2]))]
+            }
+            return []
+        }
+        set { defaults.set(try? JSONEncoder().encode(newValue.map(StoredPreset.init)), forKey: Key.customPresets) }
+    }
+
+    /// A preset by id: one of the user's own, or a built-in one.
+    func preset(_ id: String) -> Preset {
+        customPresets.first { $0.id == id } ?? Presets.resolve(id)
+    }
+
+    func isCustom(_ id: String) -> Bool { customPresets.contains { $0.id == id } }
+
+    /// The colours on screen.
+    var palette: Palette { preset(presetID).palette }
+    var paletteName: String { preset(presetID).name }
+
+    /// The preset the old Seasonal palette showed this month.
+    private static func seasonalPresetID(_ date: Date = Date()) -> String {
+        switch Calendar.current.component(.month, from: date) {
+        case 12, 1, 2: return "black-ice"
+        case 3...5: return "wisteria-disco"
+        case 6...8: return "lagoon"
+        default: return "maple-mayhem"
+        }
     }
 
     /// Multiplies Grainient's own time speed.
@@ -112,5 +156,23 @@ final class Settings {
             return style
         }
         set { defaults.set(try? JSONEncoder().encode(newValue), forKey: Key.textStyle) }
+    }
+}
+
+/// How a custom preset is kept in UserDefaults.
+private struct StoredPreset: Codable {
+    let id: String
+    let name: String
+    let colors: [String]
+
+    init(_ preset: Preset) {
+        id = preset.id
+        name = preset.name
+        colors = [preset.palette.light.hex, preset.palette.mid.hex, preset.palette.dark.hex]
+    }
+
+    var preset: Preset? {
+        guard colors.count == 3 else { return nil }
+        return Preset(id: id, name: name, palette: Palette(colors[0], colors[1], colors[2]))
     }
 }

@@ -1,8 +1,16 @@
 @import "tailwindcss";
 
+/* Dark mode follows a `.dark` class on <html>, set before first paint from
+   the saved choice or the system setting (see layout.tsx). */
+@custom-variant dark (&:where(.dark, .dark *));
+/* Tablet and desktop widths on a short screen, where Features tightens
+   up to still fit in one screen. */
+@custom-variant short (@media (min-width: 48rem) and (max-height: 56rem));
+
 /* Brand: Tailwind gray-50 paper and a near-black of the same faint cool
    tint, oklch(15% 0.004 248). No brand colour: the wallpapers are the
-   colour. `.stage` turns a block dark, for the product shots. */
+   colour. `.dark` swaps paper and ink; `.stage` keeps a block dark in
+   either mode, for the product shots. */
 @theme {
   --color-paper: #f9fafb;
   --color-ink: #0d0e10;
@@ -17,14 +25,33 @@
   --font-bebas: var(--font-bebas);
 }
 
+.dark {
+  --color-paper: #0d0e10;
+  --color-ink: #f3f4f6;
+  --color-text: #f3f4f6;
+  --color-muted: rgb(243 244 246 / 0.66);
+  --color-faint: rgb(243 244 246 / 0.4);
+  --color-line: rgb(255 255 255 / 0.1);
+  --color-panel: #141518;
+  color-scheme: dark;
+}
+
 .stage {
+  --color-ink: #0d0e10;
+  --color-paper: #0d0e10;
   --color-text: #f3f4f6;
   --color-muted: rgb(243 244 246 / 0.66);
   --color-faint: rgb(243 244 246 / 0.4);
   --color-line: rgb(255 255 255 / 0.1);
   --color-panel: #16171a;
-  background-color: var(--color-ink);
+  background-color: #0d0e10;
   color: var(--color-text);
+}
+
+/* On the dark page, product shots sit a step lighter so they still read
+   as panels. */
+.dark .stage {
+  background-color: #141518;
 }
 
 html {
@@ -36,6 +63,10 @@ html {
 
 ::selection {
   background: rgb(13 14 16 / 0.12);
+}
+
+.dark ::selection {
+  background: rgb(243 244 246 / 0.2);
 }
 /* Film grain, like the app's: an SVG noise tile laid over gradients. */
 .grain {
@@ -51,4 +82,23 @@ html {
   html {
     scroll-behavior: auto;
   }
+}
+
+/* Theme switches crossfade, the old page softening as it goes (as on
+   the portfolio). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 500ms;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+::view-transition-old(root) {
+  animation-name: page-out;
+}
+@keyframes page-out {
+  to { opacity: 0; filter: blur(6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation: none !important; }
 }

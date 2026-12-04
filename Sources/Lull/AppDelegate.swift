@@ -7,7 +7,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var engine: Engine!
     private var controller: WallpaperController!
     private var statusItem: NSStatusItem!
-    private var seasonTimer: Timer?
     private var systemWallpaper: SystemWallpaperSync!
     private var shownPresetID = ""
     private lazy var textWindow = TextSettingsWindowController(
@@ -15,6 +14,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             self?.settings.textStyle = style
             self?.controller.applyText()
         })
+
+    /// Makes and edits custom palettes. While it's open, the desktop
+    /// previews them in the style they were opened from.
+    private lazy var colorsWindow: CustomColorsWindowController = {
+        let model = CustomColorsModel(palette: settings.palette)
+        let window = CustomColorsWindowController(model: model)
+        model.onPreview = { [weak self] palette in self?.controller.setPalette(palette) }
+        model.onSave = { [weak self] preset in self?.saveCustom(preset) }
+        model.onDelete = { [weak self] id in self?.deleteCustom(id) }
+        model.onCancel = { [weak self] in
+            self?.colorsWindow.finish()
+            self?.endPreview()
+        }
+        window.onDismiss = { [weak self] in self?.endPreview() }
+        return window
+    }()
+    /// The style the custom palette window previews in.
+    private var previewStyle: Style = .grainient
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         do {
@@ -29,9 +46,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         engine.speed = settings.speed
         engine.style = settings.style
-        let preset = Presets.resolve(settings.presetID)
-        shownPresetID = preset.id
-        engine.setPalette(preset.palette, animated: false)
+        shownPresetID = currentPaletteID
+        engine.setPalette(settings.palette, animated: false)
         controller = WallpaperController(engine: engine, settings: settings)
         systemWallpaper = SystemWallpaperSync(engine: engine, settings: settings, controller: controller)
         controller.onLookChange = { [weak self] in self?.systemWallpaper.schedule() }
@@ -42,18 +58,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let menu = NSMenu()
         menu.delegate = self
         statusItem.menu = menu
+    }
 
-        // The seasonal preset changes with the calendar.
-        seasonTimer = Timer.scheduledTimer(withTimeInterval: 3600, repeats: true) { [weak self] _ in
-            self?.showSelectedPreset()
-        }
+    /// The palette on screen: a built-in preset's id or a custom one's.
+    private var currentPaletteID: String {
+        settings.isCustom(settings.presetID) ? settings.presetID : Presets.resolve(settings.presetID).id
     }
 
     private func showSelectedPreset() {
-        let preset = Presets.resolve(settings.presetID)
-        guard preset.id != shownPresetID else { return }
-        shownPresetID = preset.id
-        controller.setPalette(preset.palette)
+        guard currentPaletteID != shownPresetID else { return }
+        shownPresetID = currentPaletteID
+        controller.setPalette(settings.palette)
     }
 
     /// The app icon as a menu bar glyph: its squircle as an outline, with
@@ -191,14 +206,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func paletteMenu(for style: Style) -> NSMenu {
         let menu = NSMenu()
-        let season = Season.current()
-        menu.addItem(presetItem(style: style, id: Presets.seasonalID,
-                                title: "Seasonal (\(season.rawValue.capitalized))",
-                                palette: Presets.resolve(Presets.seasonalID).palette))
-        menu.addItem(.separator())
         for preset in Presets.all {
             menu.addItem(presetItem(style: style, id: preset.id, title: preset.name, palette: preset.palette))
         }
+        menu.addItem(.separator())
+        let customs = settings.customPresets
+        if !customs.isEmpty {
+            menu.addItem(header("Custom"))
+            for preset in customs {
+                let item = presetItem(style: style, id: preset.id, title: preset.name, palette: preset.palette)
+                item.keyEquivalentModifierMask = []
+                item.toolTip = "Hold Option to edit."
+                menu.addItem(item)
+                // Shown in its place while Option is held.
+                let edit = ClosureMenuItem("Edit \u{201C}\(preset.name)\u{201D}…") { [weak self] in
+                    self?.openCustom(style: style, editing: preset)
+                }
+                edit.image = Presets.swatch(preset.palette)
+                edit.keyEquivalentModifierMask = .option
+                edit.isAlternate = true
+                menu.addItem(edit)
+            }
+        }
+        let add = ClosureMenuItem("Add Custom…") { [weak self] in self?.openCustom(style: style, editing: nil) }
+        add.image = NSImage(systemSymbolName: "plus", accessibilityDescription: nil)
+        add.toolTip = "Pick your own three colours and name them."
+        menu.addItem(add)
         return menu
     }
 
@@ -212,13 +245,63 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func select(style: Style, presetID: String) {
+        if colorsWindow.window?.isVisible == true { colorsWindow.finish() }
         settings.presetID = presetID
-        if style != settings.style {
-            settings.style = style
-            engine.style = style
-            controller.apply()
-        }
+        settings.style = style
+        show(style: style)
         showSelectedPreset()
+    }
+
+    /// Draws in a style, saved or not.
+    private func show(style: Style) {
+        guard engine.style != style else { return }
+        engine.style = style
+        controller.apply()
+    }
+
+    // MARK: Custom palettes
+
+    private func openCustom(style: Style, editing preset: Preset?) {
+        previewStyle = style
+        show(style: style)
+        if let preset {
+            colorsWindow.model.start(name: preset.name, palette: preset.palette, editing: preset.id)
+            colorsWindow.present(title: "Edit Custom Palette")
+        } else {
+            let names = Set(settings.customPresets.map(\.name))
+            let name = (1...).lazy.map { "Custom \($0)" }.first { !names.contains($0) }!
+            colorsWindow.model.start(name: name, palette: settings.palette, editing: nil)
+            colorsWindow.present(title: "Add Custom Palette")
+        }
+    }
+
+    private func saveCustom(_ preset: Preset) {
+        var presets = settings.customPresets
+        if let i = presets.firstIndex(where: { $0.id == preset.id }) {
+            presets[i] = preset
+        } else {
+            presets.append(preset)
+        }
+        settings.customPresets = presets
+        colorsWindow.finish()
+        settings.presetID = preset.id
+        settings.style = previewStyle
+        shownPresetID = preset.id
+        controller.setPalette(preset.palette)
+    }
+
+    private func deleteCustom(_ id: String) {
+        settings.customPresets.removeAll { $0.id == id }
+        if settings.presetID == id { settings.presetID = Presets.defaultID }
+        colorsWindow.finish()
+        endPreview()
+    }
+
+    /// Back to the saved style and palette.
+    private func endPreview() {
+        show(style: settings.style)
+        shownPresetID = currentPaletteID
+        controller.setPalette(settings.palette)
     }
 
     private func submenu<T: Equatable>(_ title: String, options: [(String, T)], current: T,
@@ -262,7 +345,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.png]
-        panel.nameFieldStringValue = "Lull – \(Presets.resolve(settings.presetID).name).png"
+        panel.nameFieldStringValue = "Lull – \(settings.style.title), \(settings.paletteName).png"
         NSApp.activate(ignoringOtherApps: true)
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {

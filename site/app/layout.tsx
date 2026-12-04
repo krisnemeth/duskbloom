@@ -15,15 +15,32 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Lull: animated gradient wallpapers for your Mac",
     description: "A tiny native menu-bar app that turns your desktop into slowly shifting light.",
-    images: ["/videos/wisteria-disco.jpg"],
+    images: ["/videos/showcase/grainient.jpg"],
   },
 };
 
-export const viewport: Viewport = { themeColor: "#f9fafb", colorScheme: "light" };
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f9fafb" },
+    { media: "(prefers-color-scheme: dark)", color: "#0d0e10" },
+  ],
+  colorScheme: "light dark",
+};
+
+// Runs before first paint, so the page never flashes the wrong theme: a
+// saved choice wins, otherwise the system setting.
+const themeScript = `try{var t=localStorage.getItem("theme");document.documentElement.classList.toggle("dark",t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches)}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable} ${serif.variable} ${bebas.variable} antialiased`}>
+    <html
+      lang="en"
+      className={`${sans.variable} ${mono.variable} ${serif.variable} ${bebas.variable} antialiased`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body>{children}</body>
     </html>
   );

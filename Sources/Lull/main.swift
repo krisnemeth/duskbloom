@@ -53,7 +53,7 @@ if arguments.count >= 3, arguments[1] == "--still" {
     let settings = Settings()
     let engine = try! Engine()
     let presetID = arguments.count >= 7 ? arguments[6] : settings.presetID
-    engine.setPalette(Presets.resolve(presetID).palette, animated: false)
+    engine.setPalette(settings.preset(presetID).palette, animated: false)
     engine.style = arguments.count >= 6 ? Style(rawValue: arguments[5]) ?? settings.style : settings.style
     let width = arguments.count >= 5 ? Int(arguments[3]) ?? 2560 : 2560
     let height = arguments.count >= 5 ? Int(arguments[4]) ?? 1440 : 1440

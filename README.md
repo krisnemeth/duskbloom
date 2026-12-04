@@ -10,7 +10,7 @@ display and every Space.
   locked or asleep, or the screensaver is on.
 - **Six styles:** Grainient (a warped gradient with film grain), Clean (the
   same without grain), Aurora, Soft Aurora, Orb and Blinds.
-- **Palettes**, including a *Seasonal* one that changes with the calendar.
+- **Palettes**: seven built in, plus your own, named and saved, with any three colours.
   Every palette works with every style. Switching palettes blends smoothly
   into the new colours.
 - **Multiple displays:** a different pattern on each, the same on each, or
@@ -59,7 +59,7 @@ resolution each style renders at:
 The auroras are soft glow with no fine detail, so they render at a lower
 resolution (0.75 and 0.5 pixels per point) and the display scales them up.
 
-## Install
+## Installation
 
 Open **Terminal** and paste:
 
@@ -75,11 +75,16 @@ The script ([`install.sh`](install.sh)) is short; read it first if you like.
 Lull isn't notarised by Apple yet, and installing from the terminal avoids
 the "can't be opened" warning a downloaded copy would get.
 
+**Or download it:** get [`Lull.dmg`](https://github.com/krisnemeth/lull/releases/latest/download/Lull.dmg),
+open it and drag Lull into Applications. The first time, macOS will stop it:
+open System Settings, then Privacy & Security, and click Open Anyway.
+
 **From source** (needs Xcode or the Command Line Tools):
 
 ```sh
 git clone https://github.com/krisnemeth/lull.git && cd lull
 make install   # build dist/Lull.app and copy it to /Applications
+make dmg       # or build dist/Lull.dmg, the drag-to-Applications installer
 make run       # or just build and run, for development
 ```
 
