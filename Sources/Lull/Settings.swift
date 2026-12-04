@@ -98,9 +98,19 @@ final class Settings {
         }
     }
 
-    /// Multiplies Grainient's own time speed.
+    /// The speeds the menu offers, as multiples of each style's own pace.
+    /// They're far apart because the styles move slowly: 2× of a slow
+    /// drift is hard to tell from 1×.
+    static let speeds: [(name: String, value: Double)] = [("Slow", 0.4), ("Normal", 1), ("Fast", 3)]
+
+    /// Multiplies every style's time speed. A value from an older version
+    /// (0.5 or 2) snaps to the nearest speed on offer.
     var speed: Double {
-        get { defaults.double(forKey: Key.speed) }
+        get {
+            let stored = defaults.double(forKey: Key.speed)
+            guard stored > 0 else { return 1 }
+            return Self.speeds.map(\.value).min { abs(log($0 / stored)) < abs(log($1 / stored)) }!
+        }
         set { defaults.set(newValue, forKey: Key.speed) }
     }
 

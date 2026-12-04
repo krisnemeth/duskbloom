@@ -116,9 +116,11 @@ export default function Changelog() {
               <article>
                 <h2 className="font-serif text-[2.25rem] leading-[1.05] tracking-[-0.02em]">{release.title}</h2>
                 <p className="mt-3 max-w-[38rem] leading-relaxed text-muted">{release.intro}</p>
-                <div className="mt-6 flex flex-col gap-4">
-                  {release.media.map((media, i) => <Media key={i} media={media} />)}
-                </div>
+                {release.media.length > 0 && (
+                  <div className="mt-6 flex flex-col gap-4">
+                    {release.media.map((media, i) => <Media key={i} media={media} />)}
+                  </div>
+                )}
                 {release.items && (
                   <ul className="mt-6 flex max-w-[38rem] flex-col gap-2 text-[0.9375rem] leading-relaxed text-muted">
                     {release.items.map((item) => {

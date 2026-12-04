@@ -89,6 +89,19 @@ export type Release = {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "1.0.2",
+    date: "2026-12-04",
+    title: "Speeds you can see",
+    intro: "Speed always worked, but its steps were too close together to notice: every style drifts slowly, and twice a slow drift still looks slow. They're now much further apart.",
+    media: [],
+    items: [
+      "Slow: 0.4× (was 0.5×)",
+      "Normal: 1×, as before",
+      "Fast: 3× (was 2×)",
+    ],
+    outro: "If you'd picked Slow or Fast, Lull moves you to the new Slow or Fast.",
+  },
+  {
     version: "1.0.1",
     date: "2026-12-04",
     title: "Your own colours",

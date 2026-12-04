@@ -133,7 +133,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             guard let self else { return }
             controller.setUserPaused(!controller.isUserPaused)
         })
-        menu.addItem(submenu("Speed", options: [("Slow", 0.5), ("Normal", 1.0), ("Fast", 2.0)],
+        menu.addItem(submenu("Speed", options: Settings.speeds.map { ($0.name, $0.value) },
                              current: settings.speed) { [weak self] value in
             self?.settings.speed = value
             self?.engine.speed = value
