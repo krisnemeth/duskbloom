@@ -15,31 +15,60 @@ if arguments.count >= 3, arguments[1] == "--render-icon" {
     }
 }
 
-// `Lull --bench` prints the GPU time per frame at common display sizes.
-if arguments.count == 2, arguments[1] == "--bench" {
-    Snapshot.benchmark(engine: try! Engine())
+// `Lull --render-glyph <out.png>` writes the menu bar glyph at 8×, on
+// light and dark menu bars, for checking it.
+if arguments.count >= 3, arguments[1] == "--render-glyph" {
+    let glyph = AppDelegate.menuBarIcon()
+    let scale: CGFloat = 8, side = 18 * scale
+    let out = NSImage(size: NSSize(width: side * 2, height: side), flipped: false) { _ in
+        for (i, (bg, ink)) in [(NSColor(white: 0.93, alpha: 1), NSColor(white: 0.1, alpha: 1)),
+                               (NSColor(white: 0.16, alpha: 1), NSColor(white: 0.95, alpha: 1))].enumerated() {
+            let cell = NSRect(x: CGFloat(i) * side, y: 0, width: side, height: side)
+            bg.setFill(); cell.fill()
+            let tinted = NSImage(size: cell.size, flipped: false) { r in
+                glyph.draw(in: r); ink.set(); r.fill(using: .sourceAtop); return true
+            }
+            tinted.draw(in: cell)
+        }
+        return true
+    }
+    var rect = NSRect(origin: .zero, size: out.size)
+    let rep = NSBitmapImageRep(cgImage: out.cgImage(forProposedRect: &rect, context: nil, hints: nil)!)
+    try! rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: arguments[2]))
     exit(0)
 }
 
-// `Lull --still <out.png> [width height]` saves the wallpaper as it's
-// set up now (preset and text), at 2560 × 1440 unless a size is given.
+// `Lull --bench [style]` prints the GPU time per frame at common display sizes.
+if arguments.count >= 2, arguments[1] == "--bench" {
+    let engine = try! Engine()
+    engine.style = arguments.count >= 3 ? Style(rawValue: arguments[2]) ?? .grainient : .grainient
+    Snapshot.benchmark(engine: engine)
+    exit(0)
+}
+
+// `Lull --still <out.png> [width height [style [preset]]]` saves the
+// wallpaper as it's set up now (preset and text), at 2560 × 1440 unless a
+// size is given, or with another style or preset.
 if arguments.count >= 3, arguments[1] == "--still" {
     let settings = Settings()
     let engine = try! Engine()
-    engine.setPalette(Presets.resolve(settings.presetID).palette, animated: false)
+    let presetID = arguments.count >= 7 ? arguments[6] : settings.presetID
+    engine.setPalette(Presets.resolve(presetID).palette, animated: false)
+    engine.style = arguments.count >= 6 ? Style(rawValue: arguments[5]) ?? settings.style : settings.style
     let width = arguments.count >= 5 ? Int(arguments[3]) ?? 2560 : 2560
     let height = arguments.count >= 5 ? Int(arguments[4]) ?? 1440 : 1440
     let size = CGSize(width: width, height: height)
     guard let image = Snapshot.still(engine: engine, size: size, placement: Placement(canvas: size),
-                                     pxPerPt: 1, grain: settings.grain, text: settings.textStyle, showText: true) else {
+                                     pxPerPt: 1, text: settings.textStyle, showText: true) else {
         exit(1)
     }
     try! Snapshot.writePNG(image, to: URL(fileURLWithPath: arguments[2]))
     exit(0)
 }
 
-// `Lull --video <out.mp4> <preset-id> [seconds]` renders a looping video
-// of a preset (and a poster .jpg beside it), for the website.
+// `Lull --video <out.mp4> <preset-id> [seconds [style [width height]]]`
+// renders a looping video of a preset (and a poster .jpg beside it), for
+// the website.
 if arguments.count >= 4, arguments[1] == "--video" {
     guard let preset = Presets.all.first(where: { $0.id == arguments[3] }) else {
         FileHandle.standardError.write("Unknown preset. Presets: \(Presets.all.map(\.id).joined(separator: ", "))\n".data(using: .utf8)!)
@@ -47,7 +76,11 @@ if arguments.count >= 4, arguments[1] == "--video" {
     }
     let seconds = arguments.count >= 5 ? Double(arguments[4]) ?? 12 : 12
     do {
-        try VideoExport.render(engine: try Engine(), preset: preset, to: URL(fileURLWithPath: arguments[2]), seconds: seconds)
+        let style = arguments.count >= 6 ? Style(rawValue: arguments[5]) ?? .clean : .clean
+        let width = arguments.count >= 8 ? Int(arguments[6]) ?? 1728 : 1728
+        let height = arguments.count >= 8 ? Int(arguments[7]) ?? 1116 : 1116
+        try VideoExport.render(engine: try Engine(), preset: preset, to: URL(fileURLWithPath: arguments[2]),
+                               seconds: seconds, width: width, height: height, style: style)
         exit(0)
     } catch {
         FileHandle.standardError.write("video failed: \(error)\n".data(using: .utf8)!)

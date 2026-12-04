@@ -24,15 +24,23 @@ struct Uniforms {
     var c1r: Float = 1, c1g: Float = 1, c1b: Float = 1
     var c2r: Float = 1, c2g: Float = 1, c2b: Float = 1
     var c3r: Float = 1, c3g: Float = 1, c3b: Float = 1
+    // Used by the other styles
+    var style: UInt32 = 0
+    var time: Float = 0
+    var bgr: Float = 0, bgg: Float = 0, bgb: Float = 0
 
     static let timeSpeed = 0.25
     static let warpSpeed = 2.0
     static let noisePeriod = 256.0 // NOISE_PERIOD in the shader
+    /// The other styles run on a clock in seconds that turns round every
+    /// hour and plays back, so their noise inputs stay small enough for
+    /// single precision. The motion is slow, so the turn doesn't show.
+    static let pingPongPeriod = 3600.0
 
     /// `t` is the animation clock (seconds × time speed), in double
     /// precision; the time-driven terms are wrapped here before they're
     /// narrowed to Float.
-    init(t: Double, palette: Palette, placement: Placement, drawable: CGSize, pxPerPt: CGFloat, grain: Bool) {
+    init(t: Double, palette: Palette, placement: Placement, drawable: CGSize, pxPerPt: CGFloat, style: Style) {
         drawH = Float(drawable.height)
         self.pxPerPt = Float(pxPerPt)
         canvasW = Float(placement.canvas.width)
@@ -49,10 +57,29 @@ struct Uniforms {
 
         noiseTime = Float((t * 0.1 * Double(noiseScale)).truncatingRemainder(dividingBy: Self.noisePeriod))
         warpPhase = Float((t * Self.warpSpeed).truncatingRemainder(dividingBy: 2 * .pi))
-        if !grain { grainAmount = 0 }
-        (c1r, c1g, c1b) = (palette.light.r, palette.light.g, palette.light.b)
-        (c2r, c2g, c2b) = (palette.mid.r, palette.mid.g, palette.mid.b)
-        (c3r, c3g, c3b) = (palette.dark.r, palette.dark.g, palette.dark.b)
+        if style != .grainient { grainAmount = 0 }
+        self.style = style.index
+        let seconds = (t / Self.timeSpeed).truncatingRemainder(dividingBy: 2 * Self.pingPongPeriod)
+        time = Float(Self.pingPongPeriod - abs(Self.pingPongPeriod - seconds))
+        (bgr, bgg, bgb) = (palette.dark.r, palette.dark.g, palette.dark.b)
+
+        // Each style's colour slots, from the palette
+        let colors: [RGB]
+        switch style {
+        case .grainient, .clean, .softAurora: colors = [palette.light, palette.mid, palette.dark]
+        case .aurora: colors = [palette.mid, palette.light, palette.mid]
+        // The orb's inside is tinted, like the original's deep blue.
+        case .orb: colors = [palette.mid, palette.light, palette.dark.mixed(with: palette.mid, 0.45)]
+        case .blinds: colors = [palette.dark, palette.mid, palette.light]
+        }
+        if style == .aurora {
+            let s = Oklch.stops(colors)
+            (c1r, c1g, c1b) = s[0]; (c2r, c2g, c2b) = s[1]; (c3r, c3g, c3b) = s[2]
+        } else {
+            (c1r, c1g, c1b) = (colors[0].r, colors[0].g, colors[0].b)
+            (c2r, c2g, c2b) = (colors[1].r, colors[1].g, colors[1].b)
+            (c3r, c3g, c3b) = (colors[2].r, colors[2].g, colors[2].b)
+        }
     }
 }
 
@@ -61,7 +88,9 @@ struct Uniforms {
 final class Engine {
     let device: MTLDevice
     let queue: MTLCommandQueue
-    let pipeline: MTLRenderPipelineState
+    private let pipelines: [Style: MTLRenderPipelineState]
+    /// What every display draws.
+    var style: Style = .grainient
     static let pixelFormat = MTLPixelFormat.bgra8Unorm
 
     init() throws {
@@ -69,13 +98,17 @@ final class Engine {
             throw EngineError.noMetal
         }
         let library = try device.makeLibrary(source: Shader.source, options: MTLCompileOptions())
-        let descriptor = MTLRenderPipelineDescriptor()
-        descriptor.vertexFunction = library.makeFunction(name: "vmain")
-        descriptor.fragmentFunction = library.makeFunction(name: "fmain")
-        descriptor.colorAttachments[0].pixelFormat = Self.pixelFormat
+        var pipelines: [Style: MTLRenderPipelineState] = [:]
+        for style in Style.allCases {
+            let descriptor = MTLRenderPipelineDescriptor()
+            descriptor.vertexFunction = library.makeFunction(name: "vmain")
+            descriptor.fragmentFunction = library.makeFunction(name: style.fragmentFunction)
+            descriptor.colorAttachments[0].pixelFormat = Self.pixelFormat
+            pipelines[style] = try device.makeRenderPipelineState(descriptor: descriptor)
+        }
         self.device = device
         self.queue = queue
-        self.pipeline = try device.makeRenderPipelineState(descriptor: descriptor)
+        self.pipelines = pipelines
     }
 
     enum EngineError: LocalizedError {
@@ -139,10 +172,10 @@ final class Engine {
         return from.mixed(with: targetPalette, Float(eased))
     }
 
-    func uniforms(placement: Placement, drawable: CGSize, pxPerPt: CGFloat, grain: Bool) -> Uniforms {
+    func uniforms(placement: Placement, drawable: CGSize, pxPerPt: CGFloat) -> Uniforms {
         let now = CACurrentMediaTime()
         return Uniforms(t: clock(at: now), palette: palette(at: now), placement: placement,
-                        drawable: drawable, pxPerPt: pxPerPt, grain: grain)
+                        drawable: drawable, pxPerPt: pxPerPt, style: style)
     }
 
     // MARK: Drawing
@@ -154,7 +187,7 @@ final class Engine {
         pass.colorAttachments[0].storeAction = .store
         guard let encoder = commandBuffer.makeRenderCommandEncoder(descriptor: pass) else { return }
         var u = uniforms
-        encoder.setRenderPipelineState(pipeline)
+        encoder.setRenderPipelineState(pipelines[Style(index: u.style)]!)
         encoder.setFragmentBytes(&u, length: MemoryLayout<Uniforms>.stride, index: 0)
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
         encoder.endEncoding()

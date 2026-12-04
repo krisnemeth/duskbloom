@@ -11,10 +11,10 @@ const bebas = Bebas_Neue({ variable: "--font-bebas", subsets: ["latin"], weight:
 export const metadata: Metadata = {
   title: "Lull: animated gradient wallpapers for your Mac",
   description:
-    "A tiny native menu-bar app that turns your desktop into a slowly shifting, grainy gradient. Free, Metal-powered, and it stops the moment you can't see it.",
+    "A tiny native menu-bar app that turns your desktop into slowly shifting light: gradients, auroras, an orb. Free, Metal-powered, and it stops the moment you can't see it.",
   openGraph: {
     title: "Lull: animated gradient wallpapers for your Mac",
-    description: "A tiny native menu-bar app that turns your desktop into a slowly shifting gradient.",
+    description: "A tiny native menu-bar app that turns your desktop into slowly shifting light.",
     images: ["/videos/wisteria-disco.jpg"],
   },
 };

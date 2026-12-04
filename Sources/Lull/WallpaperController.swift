@@ -66,7 +66,7 @@ final class WallpaperController {
             let view = window.wallpaperView
             view.fps = fps
             view.sharp = settings.sharp
-            view.grain = settings.grain
+            view.maxPixelsPerPoint = engine.style.maxPixelsPerPoint
             view.placement = placement
         }
         applyText()

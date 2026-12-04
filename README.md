@@ -1,15 +1,18 @@
 # Lull
 
 Animated gradient wallpapers for macOS. Lull is a lightweight menu-bar app
-that draws a slowly shifting, grainy gradient behind your desktop icons,
-on every display and every Space.
+that draws a slowly shifting gradient behind your desktop icons, on every
+display and every Space.
 
 - **Native and light.** Written in Swift with a Metal shader. Each display
   renders at its panel's real resolution, paced by its own display link at
   30 fps, and stops completely when the desktop is covered, the screen is
   locked or asleep, or the screensaver is on.
-- **Presets**, including a *Seasonal* one that changes with the calendar.
-  Switching presets blends smoothly into the new colours.
+- **Six styles:** Grainient (a warped gradient with film grain), Clean (the
+  same without grain), Aurora, Soft Aurora, Orb and Blinds.
+- **Palettes**, including a *Seasonal* one that changes with the calendar.
+  Every palette works with every style. Switching palettes blends smoothly
+  into the new colours.
 - **Multiple displays:** a different pattern on each, the same on each, or
   one pattern flowing across all of them.
 - **Text:** up to three lines in the middle of the screen ("WORK WORK
@@ -20,7 +23,7 @@ on every display and every Space.
   it up to date. Turning off *Match System Wallpaper* puts your own back.
 - **Save Still as PNG** saves the wallpaper, text included, at the
   display's full native resolution.
-- Speed, frame rate, resolution, film grain, pause on battery, open at login.
+- Speed, frame rate, resolution, pause on battery, open at login.
 
 Requires a Mac with Apple silicon (M1 or later) and macOS 14 Sonoma or later.
 
@@ -41,6 +44,20 @@ cost isn't the shader (about 1.6 ms of GPU time per 1440p frame; run
 `Lull --bench`) but macOS recompositing everything above the desktop
 whenever the wallpaper changes. Every live wallpaper pays that, so frame
 rate matters far more than resolution.
+
+The table is for Grainient. GPU time per frame on an M1, at the
+resolution each style renders at:
+
+| Style | MacBook Retina (2560 × 1600) | 3440 × 1440 |
+| --- | --- | --- |
+| Grainient, Clean | 1.9 ms | 2.1 ms |
+| Aurora | 0.9 ms | 3.1 ms |
+| Soft Aurora | 1.2 ms | 2.5 ms |
+| Orb | 2.9 ms | 3.7 ms |
+| Blinds | 1.5 ms | 1.8 ms |
+
+The auroras are soft glow with no fine detail, so they render at a lower
+resolution (0.75 and 0.5 pixels per point) and the display scales them up.
 
 ## Install
 
@@ -80,8 +97,12 @@ defaults delete com.krisnemeth.lull
 ## Command line
 
 ```sh
-Lull --still out.png [width height]   # save the current wallpaper and text (default 2560 × 1440)
-Lull --bench                          # GPU time per frame at common display sizes
+Lull --still out.png [width height [style [palette]]]
+                                      # save the current wallpaper and text (default 2560 × 1440)
+Lull --bench [style]                  # GPU time per frame at common display sizes
+Lull --render-glyph out.png           # the menu bar glyph at 8×, on light and dark
+Lull --video out.mp4 palette [seconds [style]]
+                                      # a looping video, for the website
 LULL_DEBUG=1 Lull                    # log each display's real frame rate
 ```
 
@@ -97,16 +118,22 @@ shader is compiled when the app launches, so building needs no Xcode. The
 text sits in a layer above the gradient; it's drawn once per change, so it
 costs nothing per frame.
 
-The shader is [Grainient](https://reactbits.dev/backgrounds/grainient) from
-React Bits, ported from WebGL to Metal. A wallpaper runs for days rather
+The shaders are from React Bits ([Grainient](https://reactbits.dev/backgrounds/grainient),
+Aurora, Soft Aurora, Orb and Gradient Blinds), ported from WebGL to Metal.
+Each style is a fragment function in one Metal library; they share their
+uniforms, so every style takes the same palettes and lays out on the same
+canvas (one display, or all of them for *One Pattern Across All*). A wallpaper runs for days rather
 than minutes, so the time-driven parts of the shader are wrapped on the CPU
 in double precision. Without that, single-precision floats lose the
-precision to animate smoothly after a few hours. Its `sin()`-based hashes
-are replaced with integer (PCG) hashes, which are exact and cheaper.
+precision to animate smoothly after a few hours. The other styles run on a
+clock that plays back and forth over an hour, for the same reason. `sin()`-based
+hashes are replaced with integer (PCG) hashes, which are exact and cheaper.
 
 | File | What it does |
 | --- | --- |
-| `Shader.swift` | The Metal shader |
+| `Shader.swift` | The Metal shader: Grainient and Clean |
+| `ShaderStyles.swift` | The other styles' shaders |
+| `Styles.swift` | The styles, and OKLCH for Aurora |
 | `Engine.swift` | GPU pipeline, animation clock, palette blending |
 | `WallpaperWindow.swift` | The desktop-level window, its Metal layer and display link |
 | `Text.swift` | Fonts, the text style, and fitting the text to its box |
@@ -130,8 +157,8 @@ The landing page lives in [`site/`](site).
 
 ## Credits
 
-Gradient shader adapted from [Grainient](https://reactbits.dev/backgrounds/grainient)
-by [React Bits](https://reactbits.dev) (MIT + Commons Clause).
+Shaders adapted from Grainient, Aurora, Soft Aurora, Orb and Gradient
+Blinds by [React Bits](https://reactbits.dev) (MIT + Commons Clause).
 
 Fonts from [Google Fonts](https://fonts.google.com), under the SIL Open Font
 License (licences in `Resources/Fonts`): Bebas Neue, Anton, Archivo Black,

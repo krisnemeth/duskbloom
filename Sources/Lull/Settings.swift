@@ -41,6 +41,7 @@ final class Settings {
         static let fps = "fps"
         static let sharp = "sharp"
         static let grain = "grain"
+        static let style = "style"
         static let pauseOnBattery = "pauseOnBattery"
         static let paused = "paused"
         static let patternMode = "patternMode"
@@ -72,9 +73,14 @@ final class Settings {
         set { defaults.set(newValue, forKey: Key.sharp) }
     }
 
-    var grain: Bool {
-        get { defaults.bool(forKey: Key.grain) }
-        set { defaults.set(newValue, forKey: Key.grain) }
+    /// What the wallpaper draws. Before styles, there was a Film Grain
+    /// switch; with it off, the wallpaper was what's now Clean.
+    var style: Style {
+        get {
+            if let raw = defaults.string(forKey: Key.style), let style = Style(rawValue: raw) { return style }
+            return defaults.bool(forKey: Key.grain) ? .grainient : .clean
+        }
+        set { defaults.set(newValue.rawValue, forKey: Key.style) }
     }
 
     var pauseOnBattery: Bool {

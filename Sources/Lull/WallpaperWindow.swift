@@ -65,7 +65,8 @@ final class WallpaperView: NSView {
     var nativePixelsPerPoint: CGFloat?
     var placement = Placement(canvas: CGSize(width: 1, height: 1)) { didSet { if placement != oldValue { redrawIfPaused() } } }
     var sharp = true { didSet { updateDrawableSize() } }
-    var grain = true
+    /// The style's own limit; see `Style.maxPixelsPerPoint`.
+    var maxPixelsPerPoint: CGFloat = .infinity { didSet { updateDrawableSize() } }
     var fps = 30 { didSet { applyFrameRate() } }
     var isPaused = true { didSet { displayLink?.isPaused = isPaused } }
 
@@ -118,9 +119,9 @@ final class WallpaperView: NSView {
     /// Drawable pixels per point: the panel's real resolution when sharp
     /// (never more than the backing store), otherwise one per point.
     private var pixelsPerPoint: CGFloat {
-        guard sharp else { return 1 }
         let backing = window?.backingScaleFactor ?? 2
-        return min(backing, max(1, nativePixelsPerPoint ?? backing))
+        let full = sharp ? min(backing, max(1, nativePixelsPerPoint ?? backing)) : 1
+        return min(full, maxPixelsPerPoint)
     }
 
     private func updateDrawableSize() {
@@ -165,7 +166,7 @@ final class WallpaperView: NSView {
               let commandBuffer = engine.queue.makeCommandBuffer() else { return }
         let size = metalLayer.drawableSize
         let uniforms = engine.uniforms(placement: placement, drawable: size,
-                                       pxPerPt: size.width / max(bounds.width, 1), grain: grain)
+                                       pxPerPt: size.width / max(bounds.width, 1))
         engine.encode(uniforms, into: commandBuffer, target: drawable.texture)
         commandBuffer.present(drawable)
         commandBuffer.commit()

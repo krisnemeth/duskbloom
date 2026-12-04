@@ -55,7 +55,7 @@ export default function Features() {
       <Card
         className="md:col-span-2"
         title="Seven palettes, and a seasonal one"
-        body="Pick one, or let Seasonal follow the calendar. Switching fades smoothly into the new colours."
+        body="For every style. Pick one, or let Seasonal follow the calendar. Switching fades smoothly into the new colours."
       >
         <div className="grid grid-cols-7 border-b border-line">
           {PRESETS.map((p) => (

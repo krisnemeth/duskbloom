@@ -22,18 +22,18 @@ enum Snapshot {
 
     /// One display's wallpaper as it looks now, text included, at the
     /// display's full native resolution.
-    static func still(engine: Engine, screen: NSScreen, placement: Placement, grain: Bool,
+    static func still(engine: Engine, screen: NSScreen, placement: Placement,
                       text: TextStyle, showText: Bool) -> CGImage? {
         still(engine: engine, size: screen.frame.size, placement: placement, pxPerPt: screen.backingScaleFactor,
-              grain: grain, text: text, showText: showText)
+              text: text, showText: showText)
     }
 
     /// A still of `size` points at `pxPerPt` pixels per point.
     static func still(engine: Engine, size points: CGSize, placement: Placement, pxPerPt scale: CGFloat,
-                      grain: Bool, text: TextStyle, showText: Bool) -> CGImage? {
+                      text: TextStyle, showText: Bool) -> CGImage? {
         let width = Int(points.width * scale), height = Int(points.height * scale)
         let uniforms = engine.uniforms(placement: placement, drawable: CGSize(width: width, height: height),
-                                       pxPerPt: scale, grain: grain)
+                                       pxPerPt: scale)
         guard let gradient = render(engine: engine, uniforms: uniforms, width: width, height: height) else { return nil }
         guard showText, text.enabled else { return gradient }
 
@@ -91,7 +91,7 @@ enum Snapshot {
         let palette = Presets.resolve("wisteria-disco").palette
         let size = CGSize(width: shape, height: shape)
         let uniforms = Uniforms(t: 7.0, palette: palette, placement: Placement(canvas: size),
-                                drawable: size, pxPerPt: 1, grain: false)
+                                drawable: size, pxPerPt: 1, style: .clean)
         let srgb = CGColorSpace(name: CGColorSpace.sRGB)!
         guard let gradient = render(engine: engine, uniforms: uniforms, width: shape, height: shape),
               let mask = glowMask(size: shape, glow: glow),
@@ -212,16 +212,21 @@ enum Snapshot {
 
     /// GPU time per frame at common display sizes, for `Lull --bench`.
     static func benchmark(engine: Engine) {
-        let sizes = [(2560, 1600, "MacBook Retina, native"), (1440, 900, "MacBook Retina, 1 px/pt"),
-                     (2560, 1440, "1440p"), (3440, 1440, "3440×1440 ultrawide"), (5120, 2880, "5K")]
+        // Panel size, and its pixels per point as Lull renders it when sharp
+        let displays: [(Int, Int, CGFloat, String)] = [
+            (2560, 1600, 1.78, "MacBook Retina, native"), (1440, 900, 1, "MacBook Retina, 1 px/pt"),
+            (2560, 1440, 1, "1440p"), (3440, 1440, 1, "3440×1440 ultrawide"), (5120, 2880, 2, "5K")]
         let palette = Presets.all[0].palette
-        for (w, h, label) in sizes {
+        for (panelW, panelH, pxPerPt, label) in displays {
+            // Styles that render below native resolution
+            let scale = min(1, engine.style.maxPixelsPerPoint / pxPerPt)
+            let w = Int(CGFloat(panelW) * scale), h = Int(CGFloat(panelH) * scale)
             let size = CGSize(width: w, height: h)
             var total = 0.0
             let frames = 60
             for i in 0..<(frames + 5) {
                 let u = Uniforms(t: Double(i), palette: palette, placement: Placement(canvas: size),
-                                 drawable: size, pxPerPt: 1, grain: true)
+                                 drawable: size, pxPerPt: 1, style: engine.style)
                 guard let (_, buffer) = engine.renderOffscreen(u, width: w, height: h) else { return }
                 if i >= 5 { total += buffer.gpuEndTime - buffer.gpuStartTime }
             }

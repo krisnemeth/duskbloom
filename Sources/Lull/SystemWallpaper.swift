@@ -52,7 +52,7 @@ final class SystemWallpaperSync {
             guard let key = Self.key(for: screen),
                   let (placement, showsText) = controller.wallpaperInfo(for: screen),
                   let image = Snapshot.still(engine: engine, screen: screen, placement: placement,
-                                             grain: settings.grain, text: settings.textStyle, showText: showsText)
+                                             text: settings.textStyle, showText: showsText)
             else { continue }
             // A new name each time: macOS caches wallpapers by path.
             let url = folder.appendingPathComponent("\(key)-\(stamp).jpg")

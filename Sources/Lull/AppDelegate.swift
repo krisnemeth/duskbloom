@@ -28,6 +28,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             return
         }
         engine.speed = settings.speed
+        engine.style = settings.style
         let preset = Presets.resolve(settings.presetID)
         shownPresetID = preset.id
         engine.setPalette(preset.palette, animated: false)
@@ -55,21 +56,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         controller.setPalette(preset.palette)
     }
 
-    /// The orb from the app icon as a menu bar glyph: a ring, with a soft
-    /// glow rising through its lower half. A template image, so macOS
-    /// tints it for light and dark menu bars.
+    /// The app icon as a menu bar glyph: its squircle as an outline, with
+    /// the orb's soft glow inside, sitting a little low as on the icon. A
+    /// template image, so macOS tints it for light and dark menu bars.
     static func menuBarIcon() -> NSImage {
         let image = NSImage(size: NSSize(width: 18, height: 18), flipped: false) { rect in
-            let ring = NSBezierPath(ovalIn: rect.insetBy(dx: 2.25, dy: 2.25))
-            ring.lineWidth = 1.3
-            NSColor.black.setStroke()
-            ring.stroke()
-            NSGraphicsContext.saveGraphicsState()
-            NSBezierPath(ovalIn: rect.insetBy(dx: 4.25, dy: 4.25)).addClip()
-            NSGradient(colors: [.black, .black.withAlphaComponent(0.55), .clear],
-                       atLocations: [0, 0.3, 0.62], colorSpace: .sRGB)?
-                .draw(in: rect.insetBy(dx: 4, dy: 4), angle: 90)
-            NSGraphicsContext.restoreGraphicsState()
+            guard let context = NSGraphicsContext.current?.cgContext else { return false }
+            // The outline is a filled ring between two squircles, the inner
+            // one's corners tighter by the line width, as an offset curve's
+            // would be. (Stroking the shape leaves hairline seams.)
+            let line: CGFloat = 1.3
+            let outer = rect.insetBy(dx: 1.6, dy: 1.6)
+            let inner = outer.insetBy(dx: line, dy: line)
+            context.addPath(Snapshot.squircle(in: outer))
+            context.addPath(Snapshot.squircle(in: inner, corner: (0.3 * outer.width - line) / inner.width))
+            context.setFillColor(NSColor.black.cgColor)
+            context.fillPath(using: .evenOdd)
+
+            context.saveGState()
+            context.addPath(Snapshot.squircle(in: inner.insetBy(dx: 0.7, dy: 0.7)))
+            context.clip()
+            let glow = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB),
+                                  colors: [NSColor.black.cgColor,
+                                           NSColor.black.withAlphaComponent(0.55).cgColor,
+                                           NSColor.clear.cgColor] as CFArray,
+                                  locations: [0, 0.45, 1])!
+            let center = CGPoint(x: rect.midX, y: rect.midY - 0.7)
+            context.drawRadialGradient(glow, startCenter: center, startRadius: 0,
+                                       endCenter: center, endRadius: outer.width * 0.43,
+                                       options: [])
+            context.restoreGState()
             return true
         }
         image.isTemplate = true
@@ -82,14 +98,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
 
+        // One row per style; each opens the palettes, so any palette goes
+        // with any style.
         menu.addItem(header("Wallpaper"))
-        let season = Season.current()
-        let seasonal = Presets.resolve(Presets.seasonalID)
-        menu.addItem(presetItem(id: Presets.seasonalID,
-                                title: "Seasonal (\(season.rawValue.capitalized))",
-                                palette: seasonal.palette))
-        for preset in Presets.all {
-            menu.addItem(presetItem(id: preset.id, title: preset.name, palette: preset.palette))
+        for style in Style.allCases {
+            let item = NSMenuItem(title: style.title, action: nil, keyEquivalent: "")
+            item.state = settings.style == style ? .on : .off
+            item.submenu = paletteMenu(for: style)
+            menu.addItem(item)
         }
 
         menu.addItem(.separator())
@@ -122,11 +138,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                              current: settings.patternMode) { [weak self] value in
             self?.settings.patternMode = value
             self?.controller.apply()
-        })
-        menu.addItem(ClosureMenuItem("Film Grain", state: settings.grain) { [weak self] in
-            guard let self else { return }
-            settings.grain.toggle()
-            controller.apply()
         })
 
         menu.addItem(.separator())
@@ -164,7 +175,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             NSApp.activate(ignoringOtherApps: true)
             NSApp.orderFrontStandardAboutPanel(options: [
                 .credits: NSAttributedString(
-                    string: "Animated gradient wallpapers.\nShader adapted from Grainient by React Bits.",
+                    string: "Animated gradient wallpapers.\nShaders adapted from Grainient, Aurora, Soft Aurora, Orb and Gradient Blinds by React Bits.",
                     attributes: [.font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor.secondaryLabelColor]),
             ])
         })
@@ -178,13 +189,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return item
     }
 
-    private func presetItem(id: String, title: String, palette: Palette) -> NSMenuItem {
-        let item = ClosureMenuItem(title, state: settings.presetID == id) { [weak self] in
-            self?.settings.presetID = id
-            self?.showSelectedPreset()
+    private func paletteMenu(for style: Style) -> NSMenu {
+        let menu = NSMenu()
+        let season = Season.current()
+        menu.addItem(presetItem(style: style, id: Presets.seasonalID,
+                                title: "Seasonal (\(season.rawValue.capitalized))",
+                                palette: Presets.resolve(Presets.seasonalID).palette))
+        menu.addItem(.separator())
+        for preset in Presets.all {
+            menu.addItem(presetItem(style: style, id: preset.id, title: preset.name, palette: preset.palette))
+        }
+        return menu
+    }
+
+    private func presetItem(style: Style, id: String, title: String, palette: Palette) -> NSMenuItem {
+        let selected = settings.style == style && settings.presetID == id
+        let item = ClosureMenuItem(title, state: selected) { [weak self] in
+            self?.select(style: style, presetID: id)
         }
         item.image = Presets.swatch(palette)
         return item
+    }
+
+    private func select(style: Style, presetID: String) {
+        settings.presetID = presetID
+        if style != settings.style {
+            settings.style = style
+            engine.style = style
+            controller.apply()
+        }
+        showSelectedPreset()
     }
 
     private func submenu<T: Equatable>(_ title: String, options: [(String, T)], current: T,
@@ -223,7 +257,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard let screen = NSScreen.screens.first,
               let (placement, showsText) = controller.wallpaperInfo(for: screen),
               let image = Snapshot.still(engine: engine, screen: screen, placement: placement,
-                                         grain: settings.grain, text: settings.textStyle,
+                                         text: settings.textStyle,
                                          showText: showsText) else { return }
 
         let panel = NSSavePanel()

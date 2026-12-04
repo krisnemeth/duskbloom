@@ -4,7 +4,7 @@ import ImageIO
 import Metal
 
 /// Renders a seamlessly looping H.264 video of a preset, for the website:
-/// `Lull --video <out.mp4> <preset> [seconds] [width height]`.
+/// `Lull --video <out.mp4> <preset> [seconds [style [width height]]]`.
 ///
 /// The animation never repeats, so the loop is made by crossfading: the
 /// last `crossfade` seconds blend into the first frame, so the video's end
@@ -12,7 +12,7 @@ import Metal
 enum VideoExport {
     static func render(engine: Engine, preset: Preset, to url: URL, seconds: Double = 12,
                        width: Int = 1728, height: Int = 1116, fps: Int = 30, crossfade: Double = 2,
-                       speed: Double = 1.5, grain: Bool = false) throws {
+                       speed: Double = 1.5, style: Style = .clean) throws {
         try? FileManager.default.removeItem(at: url)
         let writer = try AVAssetWriter(outputURL: url, fileType: .mp4)
         let input = AVAssetWriterInput(mediaType: .video, outputSettings: [
@@ -25,7 +25,8 @@ enum VideoExport {
                 AVVideoYCbCrMatrixKey: AVVideoYCbCrMatrix_ITU_R_709_2,
             ],
             AVVideoCompressionPropertiesKey: [
-                AVVideoAverageBitRateKey: 3_500_000,
+                // 3.5 Mbit/s at the default size, less for smaller videos
+                AVVideoAverageBitRateKey: 3_500_000 * width * height / (1728 * 1116),
                 AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel,
                 AVVideoMaxKeyFrameIntervalKey: fps * 2,
             ],
@@ -48,7 +49,7 @@ enum VideoExport {
         func clock(_ frame: Int) -> Double { start + Double(frame) / Double(fps) * Uniforms.timeSpeed * speed }
         func pixels(_ frame: Int) -> [UInt8]? {
             let u = Uniforms(t: clock(frame), palette: preset.palette, placement: placement,
-                             drawable: size, pxPerPt: 1, grain: grain)
+                             drawable: size, pxPerPt: 1, style: style)
             guard let (texture, _) = engine.renderOffscreen(u, width: width, height: height) else { return nil }
             var bytes = [UInt8](repeating: 0, count: width * height * 4)
             texture.getBytes(&bytes, bytesPerRow: width * 4, from: MTLRegionMake2D(0, 0, width, height), mipmapLevel: 0)
@@ -91,7 +92,7 @@ enum VideoExport {
 
         // The first frame as a poster image, shown while the video loads.
         let first = Uniforms(t: clock(0), palette: preset.palette, placement: placement,
-                             drawable: size, pxPerPt: 1, grain: grain)
+                             drawable: size, pxPerPt: 1, style: style)
         if let image = Snapshot.render(engine: engine, uniforms: first, width: width, height: height),
            let destination = CGImageDestinationCreateWithURL(
                url.deletingPathExtension().appendingPathExtension("jpg") as CFURL, "public.jpeg" as CFString, 1, nil) {

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Features from "./components/Features";
+import Styles from "./components/Styles";
 import HeroPreview from "./components/HeroPreview";
 import Terminal from "./components/Terminal";
 import { AUTHOR, REPO, REQUIREMENTS, VERSION } from "./content";
@@ -28,6 +29,7 @@ export default function Home() {
             <span className="rounded-full border border-line px-2 py-0.5 text-[0.6875rem] font-medium text-faint">v{VERSION}</span>
           </a>
           <div className="ml-auto flex items-center gap-6 text-sm text-muted">
+            <a href="#styles" className="hidden hover:text-text sm:block">Styles</a>
             <a href="#features" className="hidden hover:text-text sm:block">Features</a>
             <a href="#install" className="hidden hover:text-text sm:block">Install</a>
             <a href={REPO} className="flex items-center gap-1.5 hover:text-text">
@@ -48,9 +50,9 @@ export default function Home() {
           A wallpaper that <em className="italic">drifts</em>.
         </h1>
         <p className="mx-auto mt-6 max-w-[36rem] text-[1.0625rem] leading-relaxed text-muted">
-          Lull is a tiny native Mac app that turns your desktop into a slowly
-          shifting, grainy gradient. It lives in your menu bar, runs on Metal,
-          and stops the moment you can&apos;t see it.
+          Lull is a tiny native Mac app that turns your desktop into slowly
+          shifting light: gradients, auroras, an orb. It lives in your menu
+          bar, runs on Metal, and stops the moment you can&apos;t see it.
         </p>
         <div className="mt-9 flex flex-wrap justify-center gap-3">
           <a href="#install" className="rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-paper transition-transform active:scale-[0.97]">
@@ -92,6 +94,21 @@ export default function Home() {
           </div>
         </section>
 
+        {/* Styles */}
+        <section id="styles" className="scroll-mt-24 pt-32">
+          <SectionLabel>Styles · New in {VERSION}</SectionLabel>
+          <div className="mb-10 mt-4 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <h2 className="max-w-[34rem] font-serif text-[2.75rem] leading-[1.02] tracking-[-0.02em]">
+              Six styles. Every palette fits every one.
+            </h2>
+            <p className="max-w-[24rem] leading-relaxed text-muted">
+              Pick a style in the menu bar, then a palette from its submenu.
+              The colours carry over when you switch.
+            </p>
+          </div>
+          <Styles />
+        </section>
+
         {/* Features */}
         <section id="features" className="scroll-mt-24 pt-32">
           <SectionLabel>Features</SectionLabel>
@@ -121,9 +138,9 @@ export default function Home() {
               <span className="font-normal text-faint">{VERSION}</span>
             </div>
             <p className="mt-2 max-w-[28rem] leading-relaxed">
-              Gradient shader adapted from{" "}
-              <a href="https://reactbits.dev/backgrounds/grainient" className="underline underline-offset-4 hover:text-muted">Grainient</a>{" "}
-              by React Bits. Fonts from Google Fonts.
+              Shaders adapted from Grainient, Aurora, Soft Aurora, Orb and Gradient Blinds by{" "}
+              <a href="https://reactbits.dev/backgrounds" className="underline underline-offset-4 hover:text-muted">React Bits</a>.
+              Fonts from Google Fonts.
             </p>
           </div>
           <div className="sm:text-right">

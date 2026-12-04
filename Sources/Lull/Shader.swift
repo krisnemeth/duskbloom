@@ -36,6 +36,9 @@ enum Shader {
         float grainAmount, contrast, gamma, saturation;
         float centerX, centerY, zoom;
         float c1r, c1g, c1b, c2r, c2g, c2b, c3r, c3g, c3b;
+        uint style;
+        float time;                        // seconds, playing back and forth over an hour
+        float bgr, bgg, bgb;               // the palette's dark colour
     };
 
     struct VOut { float4 position [[position]]; };
@@ -122,5 +125,5 @@ enum Shader {
         col = clamp(col, 0.0, 1.0);
         return float4(col, 1.0);
     }
-    """
+    """ + styles
 }
