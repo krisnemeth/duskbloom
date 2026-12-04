@@ -36,4 +36,4 @@ ditto "$tmp/Lull.app" "$DEST/Lull.app"
 xattr -dr com.apple.quarantine "$DEST/Lull.app" 2>/dev/null || true
 
 open "$DEST/Lull.app"
-echo "✓ Installed to $DEST/Lull.app. Look for the drop icon in your menu bar."
+echo "✓ Installed to $DEST/Lull.app. Look for its icon in your menu bar."

@@ -7,7 +7,7 @@ function Card({ title, body, children, className = "" }: {
   title: string; body: string; children?: React.ReactNode; className?: string;
 }) {
   return (
-    <div className={`flex flex-col overflow-hidden rounded-2xl border border-line bg-panel ${className}`}>
+    <div className={`flex flex-col overflow-hidden rounded-2xl border border-line bg-panel shadow-[0_1px_2px_rgb(13_14_16/0.04)] ${className}`}>
       {children && <div className="relative flex flex-1 flex-col">{children}</div>}
       <div className="p-6">
         <h3 className="text-[1.0625rem] font-semibold tracking-[-0.01em]">{title}</h3>
@@ -70,7 +70,7 @@ export default function Features() {
         title="Every display, your way"
         body="A different pattern on each screen, the same on each, or one pattern flowing across all of them as a single canvas."
       >
-        <div className="grid flex-1 grid-cols-3 content-center gap-4 border-b border-line bg-black/20 px-6 py-7">
+        <div className="grid flex-1 grid-cols-3 content-center gap-4 border-b border-line bg-paper px-6 py-7">
           {[
             { label: "Different", tiles: [wisteria.colors, maple.colors] as const },
             { label: "Same", tiles: [lagoon.colors, lagoon.colors] as const },

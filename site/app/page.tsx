@@ -20,11 +20,11 @@ export default function Home() {
   return (
     <div className="min-h-screen">
       {/* Nav */}
-      <nav className="sticky top-0 z-50 border-b border-line bg-ink/70 backdrop-blur-xl">
+      <nav className="sticky top-0 z-50 border-b border-line bg-paper/80 backdrop-blur-xl">
         <div className="mx-auto flex h-14 max-w-[76rem] items-center gap-6 px-6">
           <a href="#top" className="flex items-center gap-2.5 font-semibold tracking-[-0.01em]">
-            <Image src="/icon.png" alt="" width={26} height={26} className="-my-1" />
-            Lull
+            <Image src="/icon.png" alt="" width={28} height={28} className="-my-1" />
+            <span className="font-serif text-[1.5rem] font-normal italic leading-none tracking-[-0.01em]">lull</span>
             <span className="rounded-full border border-line px-2 py-0.5 text-[0.6875rem] font-medium text-faint">v{VERSION}</span>
           </a>
           <div className="ml-auto flex items-center gap-6 text-sm text-muted">
@@ -40,12 +40,12 @@ export default function Home() {
 
       {/* Hero */}
       <header id="top" className="mx-auto max-w-[52rem] px-6 pb-14 pt-20 text-center sm:pt-28">
-        <div className="inline-flex items-center gap-2 rounded-full border border-line bg-white/[0.03] px-3 py-1 text-xs text-muted">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#9ee6b8]" />
+        <div className="inline-flex items-center gap-2 rounded-full border border-line bg-panel px-3 py-1 text-xs text-muted">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
           Version {VERSION} · Free · For Apple silicon Macs
         </div>
         <h1 className="mt-7 font-serif text-[3.25rem] leading-[0.98] tracking-[-0.025em] sm:text-[5.25rem]">
-          A wallpaper that <em className="italic">lulls</em>.
+          A wallpaper that <em className="italic">drifts</em>.
         </h1>
         <p className="mx-auto mt-6 max-w-[36rem] text-[1.0625rem] leading-relaxed text-muted">
           Lull is a tiny native Mac app that turns your desktop into a slowly
@@ -53,10 +53,10 @@ export default function Home() {
           and stops the moment you can&apos;t see it.
         </p>
         <div className="mt-9 flex flex-wrap justify-center gap-3">
-          <a href="#install" className="rounded-full bg-text px-5 py-2.5 text-sm font-semibold text-ink transition-transform active:scale-[0.97]">
+          <a href="#install" className="rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-paper transition-transform active:scale-[0.97]">
             Install Lull
           </a>
-          <a href={REPO} className="flex items-center gap-2 rounded-full border border-line px-5 py-2.5 text-sm font-medium text-text transition-colors hover:border-white/25">
+          <a href={REPO} className="flex items-center gap-2 rounded-full border border-line px-5 py-2.5 text-sm font-medium text-text transition-colors hover:border-faint">
             <GitHubIcon className="h-4 w-4" /> View on GitHub
           </a>
         </div>
@@ -105,7 +105,7 @@ export default function Home() {
         <section className="py-32 text-center">
           <h2 className="font-serif text-[2.75rem] leading-[1.02] tracking-[-0.02em]">Give your desktop a pulse.</h2>
           <div className="mt-8 flex justify-center">
-            <a href="#install" className="rounded-full bg-text px-5 py-2.5 text-sm font-semibold text-ink transition-transform active:scale-[0.97]">
+            <a href="#install" className="rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-paper transition-transform active:scale-[0.97]">
               Install Lull
             </a>
           </div>
@@ -116,7 +116,9 @@ export default function Home() {
         <div className="mx-auto flex max-w-[76rem] flex-col gap-6 px-6 py-10 text-sm text-faint sm:flex-row sm:justify-between">
           <div>
             <div className="flex items-center gap-2 font-semibold text-text">
-              <Image src="/icon.png" alt="" width={20} height={20} /> Lull {VERSION}
+              <Image src="/icon.png" alt="" width={22} height={22} />
+              <span className="font-serif text-[1.25rem] font-normal italic leading-none">lull</span>
+              <span className="font-normal text-faint">{VERSION}</span>
             </div>
             <p className="mt-2 max-w-[28rem] leading-relaxed">
               Gradient shader adapted from{" "}

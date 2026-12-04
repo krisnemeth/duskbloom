@@ -5,7 +5,7 @@ import { INSTALL } from "../content";
 
 const OUTPUT = [
   { text: "Downloading Lull…", tone: "text-faint" },
-  { text: "✓ Installed to /Applications/Lull.app. Look for the drop icon in your menu bar.", tone: "text-[#9ee6b8]" },
+  { text: "✓ Installed to /Applications/Lull.app. Look for its icon in your menu bar.", tone: "text-[#9ee6b8]" },
 ];
 
 // A Terminal window with the install command. When it scrolls into view
@@ -47,7 +47,7 @@ export default function Terminal() {
   const finished = typed === INSTALL.length;
 
   return (
-    <div ref={box} className="overflow-hidden rounded-2xl border border-line bg-[#0e0d13] shadow-[0_40px_80px_-30px_rgb(0_0_0/0.9)]">
+    <div ref={box} className="stage overflow-hidden rounded-2xl shadow-[0_40px_80px_-30px_rgb(13_14_16/0.45)]">
       {/* Title bar */}
       <div className="relative flex h-10 items-center border-b border-line bg-white/[0.03] px-4">
         <div className="flex gap-2" aria-hidden>
@@ -58,7 +58,7 @@ export default function Terminal() {
         <div className="absolute inset-x-0 text-center text-xs text-faint">zsh · ~</div>
         <button
           onClick={copy}
-          className="relative ml-auto rounded-md border border-line px-2.5 py-1 font-mono text-xs text-muted transition-colors hover:border-white/25 hover:text-text"
+          className="relative ml-auto rounded-md border border-line px-2.5 py-1 font-mono text-xs text-muted transition-colors hover:border-white/30 hover:text-text"
         >
           {copied ? "Copied ✓" : "Copy"}
         </button>
@@ -66,7 +66,7 @@ export default function Terminal() {
       {/* Session */}
       <div className="px-5 py-5 font-mono text-[0.8125rem] leading-relaxed sm:text-sm">
         <p className="break-all">
-          <span className="select-none text-[#b79cff]">~ ❯ </span>
+          <span className="select-none text-faint">~ ❯ </span>
           <span className="sr-only">{INSTALL}</span>
           <span aria-hidden>
             {INSTALL.slice(0, typed)}
@@ -78,7 +78,7 @@ export default function Terminal() {
         ))}
         {lines === OUTPUT.length && (
           <p aria-hidden>
-            <span className="text-[#b79cff]">~ ❯ </span>
+            <span className="text-faint">~ ❯ </span>
             <span className="inline-block h-[1.1em] w-[0.55em] translate-y-[0.2em] animate-pulse bg-text/80" />
           </p>
         )}

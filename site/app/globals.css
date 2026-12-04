@@ -1,29 +1,42 @@
 @import "tailwindcss";
 
-@theme inline {
-  --color-ink: #0b0a0f;
-  --color-panel: #131219;
-  --color-line: rgb(255 255 255 / 0.08);
-  --color-text: #f2efe9;
-  --color-muted: rgb(242 239 233 / 0.62);
-  --color-faint: rgb(242 239 233 / 0.38);
+/* Brand: Tailwind gray-50 paper and a near-black of the same faint cool
+   tint, oklch(15% 0.004 248). No brand colour: the wallpapers are the
+   colour. `.stage` turns a block dark, for the product shots. */
+@theme {
+  --color-paper: #f9fafb;
+  --color-ink: #0d0e10;
+  --color-text: #0d0e10;
+  --color-muted: #4b5563;
+  --color-faint: #9ca3af;
+  --color-line: #e5e7eb;
+  --color-panel: #ffffff;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-serif: var(--font-serif);
   --font-bebas: var(--font-bebas);
 }
 
+.stage {
+  --color-text: #f3f4f6;
+  --color-muted: rgb(243 244 246 / 0.66);
+  --color-faint: rgb(243 244 246 / 0.4);
+  --color-line: rgb(255 255 255 / 0.1);
+  --color-panel: #16171a;
+  background-color: var(--color-ink);
+  color: var(--color-text);
+}
+
 html {
-  background: var(--color-ink);
+  background: var(--color-paper);
   color: var(--color-text);
   font-family: var(--font-sans);
   scroll-behavior: smooth;
 }
 
 ::selection {
-  background: rgb(125 82 196 / 0.45);
+  background: rgb(13 14 16 / 0.12);
 }
-
 /* Film grain, like the app's: an SVG noise tile laid over gradients. */
 .grain {
   pointer-events: none;

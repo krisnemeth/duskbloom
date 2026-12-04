@@ -11,7 +11,7 @@ export default function MenuBar() {
       </div>
       <div className="flex items-center gap-[1.4cqw]">
         <span className="flex items-center rounded-[0.3cqw] bg-white/20 px-[0.5cqw] py-[0.15cqw]" title="Lull">
-          <DropIcon />
+          <LullIcon />
         </span>
         <WifiIcon />
         <BatteryIcon />
@@ -21,11 +21,19 @@ export default function MenuBar() {
   );
 }
 
-function DropIcon() {
+// Lull's menu bar glyph: a ring with a soft glow rising through it.
+function LullIcon() {
   return (
-    <svg viewBox="0 0 16 16" className="h-[1.25cqw] w-[1.25cqw]" aria-hidden>
-      <path d="M8 1.5C8 1.5 3 7.2 3 10.2a5 5 0 0 0 10 0C13 7.2 8 1.5 8 1.5Z" fill="none" stroke="currentColor" strokeWidth="1.4" />
-      <path d="M3.2 10.2h9.6a4.8 4.8 0 0 1-9.6 0Z" fill="currentColor" />
+    <svg viewBox="0 0 18 18" className="h-[1.3cqw] w-[1.3cqw]" aria-hidden>
+      <defs>
+        <linearGradient id="lull-glow" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stopColor="currentColor" />
+          <stop offset="0.3" stopColor="currentColor" stopOpacity="0.55" />
+          <stop offset="0.62" stopColor="currentColor" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <circle cx="9" cy="9" r="6.1" fill="none" stroke="currentColor" strokeWidth="1.3" />
+      <circle cx="9" cy="9" r="4.75" fill="url(#lull-glow)" />
     </svg>
   );
 }

@@ -69,10 +69,10 @@ export default function HeroPreview() {
     <section aria-label="Lull running on a MacBook" className="px-4 sm:px-6">
       <div
         ref={stage}
-        className="relative mx-auto max-w-[76rem] overflow-hidden rounded-[2rem] border border-line px-[5%] pb-[6%] pt-[7%] [--p:0]"
+        className="stage relative mx-auto max-w-[76rem] overflow-hidden rounded-[2rem] px-[5%] pb-[6%] pt-[7%] [--p:0]"
       >
         {/* Backdrop: the preset's colours, blurred */}
-        <div aria-hidden className="absolute inset-0 bg-panel">
+        <div aria-hidden className="absolute inset-0 bg-ink">
           <div className="absolute -left-[10%] -top-[20%] h-[80%] w-[60%] rounded-full opacity-60 blur-[90px] transition-colors duration-1000" style={{ backgroundColor: light }} />
           <div className="absolute -right-[10%] top-[10%] h-[80%] w-[60%] rounded-full opacity-70 blur-[90px] transition-colors duration-1000" style={{ backgroundColor: mid }} />
           <div className="absolute bottom-[-30%] left-[20%] h-[70%] w-[60%] rounded-full opacity-80 blur-[90px] transition-colors duration-1000" style={{ backgroundColor: dark }} />
