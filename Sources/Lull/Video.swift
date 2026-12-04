@@ -4,7 +4,7 @@ import ImageIO
 import Metal
 
 /// Renders a seamlessly looping H.264 video of a preset, for the website:
-/// `Drift --video <out.mp4> <preset> [seconds] [width height]`.
+/// `Lull --video <out.mp4> <preset> [seconds] [width height]`.
 ///
 /// The animation never repeats, so the loop is made by crossfading: the
 /// last `crossfade` seconds blend into the first frame, so the video's end

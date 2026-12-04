@@ -1,6 +1,6 @@
-# Drift
+# Lull
 
-Animated gradient wallpapers for macOS. Drift is a lightweight menu-bar app
+Animated gradient wallpapers for macOS. Lull is a lightweight menu-bar app
 that draws a slowly shifting, grainy gradient behind your desktop icons,
 on every display and every Space.
 
@@ -15,7 +15,7 @@ on every display and every Space.
 - **Text:** up to three lines in the middle of the screen ("WORK WORK
   WORK"), in a square or rectangle box, in one of nine fonts.
 - **Matches the system wallpaper.** Mission Control, the lock screen and the
-  login window show macOS's own wallpaper, not Drift's window, so Drift
+  login window show macOS's own wallpaper, not Lull's window, so Lull
   sets that wallpaper to a still of each display's current frame and keeps
   it up to date. Turning off *Match System Wallpaper* puts your own back.
 - **Save Still as PNG** saves the wallpaper, text included, at the
@@ -36,9 +36,9 @@ and a 2560 × 1440 monitor, both sharp:
 | 60 fps | 9.0% | +23% |
 | Paused or covered | 0% | 0% |
 
-GPU utilisation is over a 6% baseline with Drift not running. Most of the
+GPU utilisation is over a 6% baseline with Lull not running. Most of the
 cost isn't the shader (about 1.6 ms of GPU time per 1440p frame; run
-`Drift --bench`) but macOS recompositing everything above the desktop
+`Lull --bench`) but macOS recompositing everything above the desktop
 whenever the wallpaper changes. Every live wallpaper pays that, so frame
 rate matters far more than resolution.
 
@@ -47,46 +47,46 @@ rate matters far more than resolution.
 Open **Terminal** and paste:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/krisnemeth/drift/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/krisnemeth/lull/main/install.sh | bash
 ```
 
-That downloads the latest release, puts Drift in your Applications folder
+That downloads the latest release, puts Lull in your Applications folder
 and opens it. Look for the drop icon in your menu bar. Run the same command
 again to update.
 
 The script ([`install.sh`](install.sh)) is short; read it first if you like.
-Drift isn't notarised by Apple yet, and installing from the terminal avoids
+Lull isn't notarised by Apple yet, and installing from the terminal avoids
 the "can't be opened" warning a downloaded copy would get.
 
 **From source** (needs Xcode or the Command Line Tools):
 
 ```sh
-git clone https://github.com/krisnemeth/drift.git && cd drift
-make install   # build dist/Drift.app and copy it to /Applications
+git clone https://github.com/krisnemeth/lull.git && cd lull
+make install   # build dist/Lull.app and copy it to /Applications
 make run       # or just build and run, for development
 ```
 
 ## Uninstall
 
-1. In Drift's menu, turn off **Match System Wallpaper** to get your own
+1. In Lull's menu, turn off **Match System Wallpaper** to get your own
    wallpaper back.
-2. Quit Drift, then remove it and its files:
+2. Quit Lull, then remove it and its files:
 
 ```sh
-rm -rf /Applications/Drift.app ~/Applications/Drift.app "$HOME/Library/Application Support/Drift"
-defaults delete com.krisnemeth.drift
+rm -rf /Applications/Lull.app ~/Applications/Lull.app "$HOME/Library/Application Support/Lull"
+defaults delete com.krisnemeth.lull
 ```
 
 ## Command line
 
 ```sh
-Drift --still out.png [width height]   # save the current wallpaper and text (default 2560 × 1440)
-Drift --bench                          # GPU time per frame at common display sizes
-DRIFT_DEBUG=1 Drift                    # log each display's real frame rate
+Lull --still out.png [width height]   # save the current wallpaper and text (default 2560 × 1440)
+Lull --bench                          # GPU time per frame at common display sizes
+LULL_DEBUG=1 Lull                    # log each display's real frame rate
 ```
 
-Run from `.build`, the binary keeps its settings under the `Drift`
-defaults domain; the installed app uses `com.krisnemeth.drift`.
+Run from `.build`, the binary keeps its settings under the `Lull`
+defaults domain; the installed app uses `com.krisnemeth.lull`.
 
 ## How it works
 
@@ -120,8 +120,8 @@ are replaced with integer (PCG) hashes, which are exact and cheaper.
 
 ```sh
 echo 0.2.0 > VERSION
-make zip   # → dist/Drift.zip
-gh release create v0.2.0 dist/Drift.zip --title "Drift 0.2.0"
+make zip   # → dist/Lull.zip
+gh release create v0.2.0 dist/Lull.zip --title "Lull 0.2.0"
 ```
 
 ## Website

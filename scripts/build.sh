@@ -1,22 +1,22 @@
 #!/usr/bin/env bash
-# Builds dist/Drift.app: an Apple Silicon, ad-hoc signed app bundle.
-# With --zip, also dist/Drift.zip for a GitHub release.
+# Builds dist/Lull.app: an Apple Silicon, ad-hoc signed app bundle.
+# With --zip, also dist/Lull.zip for a GitHub release.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 VERSION=$(cat VERSION)
-APP=dist/Drift.app
+APP=dist/Lull.app
 MIN_MACOS=14.0
 
 echo "→ Building"
 args=(-c release --triple "arm64-apple-macosx$MIN_MACOS")
 swift build "${args[@]}"
-binary="$(swift build "${args[@]}" --show-bin-path)/Drift"
+binary="$(swift build "${args[@]}" --show-bin-path)/Lull"
 
 echo "→ Assembling $APP"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$binary" "$APP/Contents/MacOS/Drift"
+cp "$binary" "$APP/Contents/MacOS/Lull"
 cp -R Resources/Fonts "$APP/Contents/Resources/Fonts"
 sed "s/__VERSION__/$VERSION/g" Packaging/Info.plist > "$APP/Contents/Info.plist"
 
@@ -26,7 +26,7 @@ if [[ ! -f Packaging/AppIcon.icns || "${REDRAW_ICON:-}" == 1 ]]; then
   tmp=$(mktemp -d)
   iconset="$tmp/AppIcon.iconset"
   mkdir -p "$iconset"
-  "$APP/Contents/MacOS/Drift" --render-icon "$tmp/icon.png"
+  "$APP/Contents/MacOS/Lull" --render-icon "$tmp/icon.png"
   for size in 16 32 128 256 512; do
     sips -z $size $size "$tmp/icon.png" --out "$iconset/icon_${size}x${size}.png" >/dev/null
     sips -z $((size * 2)) $((size * 2)) "$tmp/icon.png" --out "$iconset/icon_${size}x${size}@2x.png" >/dev/null
@@ -40,8 +40,8 @@ echo "→ Signing (ad hoc)"
 codesign --force --sign - --timestamp=none "$APP"
 
 if [[ "${1:-}" == "--zip" ]]; then
-  rm -f dist/Drift.zip
-  ditto -c -k --keepParent "$APP" dist/Drift.zip
-  echo "✓ dist/Drift.zip"
+  rm -f dist/Lull.zip
+  ditto -c -k --keepParent "$APP" dist/Lull.zip
+  echo "✓ dist/Lull.zip"
 fi
 echo "✓ $APP ($VERSION)"

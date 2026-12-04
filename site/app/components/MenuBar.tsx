@@ -1,4 +1,4 @@
-// A macOS menu bar over the mock screen, with Drift's drop in the status
+// A macOS menu bar over the mock screen, with Lull's drop in the status
 // area. Sized in cqw, so it scales with the screen.
 export default function MenuBar() {
   return (
@@ -10,7 +10,7 @@ export default function MenuBar() {
         ))}
       </div>
       <div className="flex items-center gap-[1.4cqw]">
-        <span className="flex items-center rounded-[0.3cqw] bg-white/20 px-[0.5cqw] py-[0.15cqw]" title="Drift">
+        <span className="flex items-center rounded-[0.3cqw] bg-white/20 px-[0.5cqw] py-[0.15cqw]" title="Lull">
           <DropIcon />
         </span>
         <WifiIcon />

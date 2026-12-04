@@ -1,4 +1,4 @@
-# Drift website
+# Lull website
 
 The landing page, built with Next.js and Tailwind. Copy lives in
 `app/content.ts`, so most updates are a change to that one file.
@@ -16,7 +16,7 @@ the real shader. From the repository root:
 ```sh
 swift build -c release
 for p in tidewater black-ice wisteria-disco hanami-afterparty lagoon maple-mayhem grainient; do
-  .build/release/Drift --video site/public/videos/$p.mp4 $p 12
+  .build/release/Lull --video site/public/videos/$p.mp4 $p 12
 done
 ```
 

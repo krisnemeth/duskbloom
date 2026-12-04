@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { INSTALL } from "../content";
 
 const OUTPUT = [
-  { text: "Downloading Drift…", tone: "text-faint" },
-  { text: "✓ Installed to /Applications/Drift.app. Look for the drop icon in your menu bar.", tone: "text-[#9ee6b8]" },
+  { text: "Downloading Lull…", tone: "text-faint" },
+  { text: "✓ Installed to /Applications/Lull.app. Look for the drop icon in your menu bar.", tone: "text-[#9ee6b8]" },
 ];
 
 // A Terminal window with the install command. When it scrolls into view

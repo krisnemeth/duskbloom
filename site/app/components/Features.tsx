@@ -39,7 +39,7 @@ export default function Features() {
       <Card
         className="md:col-span-4"
         title="Native, and nearly free to run"
-        body="Written in Swift with a Metal shader. Each display draws only the frames it needs, at 30 fps, and Drift stops completely when the desktop is covered, the screen is locked or asleep, or the screensaver is on."
+        body="Written in Swift with a Metal shader. Each display draws only the frames it needs, at 30 fps, and Lull stops completely when the desktop is covered, the screen is locked or asleep, or the screensaver is on."
       >
         <div className="grid grid-cols-3 border-b border-line">
           {COST.map((row) => (
@@ -117,7 +117,7 @@ export default function Features() {
       <Card
         className="md:col-span-2"
         title="Matches your lock screen"
-        body="Drift keeps the macOS wallpaper set to a still of its own, so Mission Control and the lock screen fit. Turn it off and yours comes back."
+        body="Lull keeps the macOS wallpaper set to a still of its own, so Mission Control and the lock screen fit. Turn it off and yours comes back."
       />
       <Card
         className="md:col-span-2"

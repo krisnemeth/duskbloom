@@ -2,9 +2,9 @@
 import PackageDescription
 
 let package = Package(
-    name: "Drift",
+    name: "Lull",
     platforms: [.macOS(.v14)],
     targets: [
-        .executableTarget(name: "Drift", path: "Sources/Drift")
+        .executableTarget(name: "Lull", path: "Sources/Lull")
     ]
 )

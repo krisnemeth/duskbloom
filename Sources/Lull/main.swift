@@ -2,11 +2,12 @@ import AppKit
 
 let arguments = CommandLine.arguments
 
-// `Drift --render-icon <out.png>` writes the 1024 px app icon and exits;
+// `Lull --render-icon <out.png>` writes the 1024 px app icon and exits;
 // the build script uses it to make AppIcon.icns.
-if arguments.count == 3, arguments[1] == "--render-icon" {
+if arguments.count >= 3, arguments[1] == "--render-icon" {
     do {
-        try Snapshot.renderIcon(engine: try Engine(), to: URL(fileURLWithPath: arguments[2]))
+        let glow = arguments.count >= 4 ? Snapshot.IconGlow(rawValue: arguments[3]) ?? .orb : .orb
+        try Snapshot.renderIcon(engine: try Engine(), to: URL(fileURLWithPath: arguments[2]), glow: glow)
         exit(0)
     } catch {
         FileHandle.standardError.write("render-icon failed: \(error)\n".data(using: .utf8)!)
@@ -14,13 +15,13 @@ if arguments.count == 3, arguments[1] == "--render-icon" {
     }
 }
 
-// `Drift --bench` prints the GPU time per frame at common display sizes.
+// `Lull --bench` prints the GPU time per frame at common display sizes.
 if arguments.count == 2, arguments[1] == "--bench" {
     Snapshot.benchmark(engine: try! Engine())
     exit(0)
 }
 
-// `Drift --still <out.png> [width height]` saves the wallpaper as it's
+// `Lull --still <out.png> [width height]` saves the wallpaper as it's
 // set up now (preset and text), at 2560 × 1440 unless a size is given.
 if arguments.count >= 3, arguments[1] == "--still" {
     let settings = Settings()
@@ -37,7 +38,7 @@ if arguments.count >= 3, arguments[1] == "--still" {
     exit(0)
 }
 
-// `Drift --video <out.mp4> <preset-id> [seconds]` renders a looping video
+// `Lull --video <out.mp4> <preset-id> [seconds]` renders a looping video
 // of a preset (and a poster .jpg beside it), for the website.
 if arguments.count >= 4, arguments[1] == "--video" {
     guard let preset = Presets.all.first(where: { $0.id == arguments[3] }) else {

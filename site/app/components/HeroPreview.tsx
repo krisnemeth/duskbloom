@@ -66,7 +66,7 @@ export default function HeroPreview() {
   const [light, mid, dark] = PRESETS[active].colors;
 
   return (
-    <section aria-label="Drift running on a MacBook" className="px-4 sm:px-6">
+    <section aria-label="Lull running on a MacBook" className="px-4 sm:px-6">
       <div
         ref={stage}
         className="relative mx-auto max-w-[76rem] overflow-hidden rounded-[2rem] border border-line px-[5%] pb-[6%] pt-[7%] [--p:0]"

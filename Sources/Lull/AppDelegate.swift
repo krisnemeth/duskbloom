@@ -21,7 +21,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             engine = try Engine()
         } catch {
             let alert = NSAlert()
-            alert.messageText = "Drift can't start"
+            alert.messageText = "Lull can't start"
             alert.informativeText = error.localizedDescription
             alert.runModal()
             NSApp.terminate(nil)
@@ -37,9 +37,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         systemWallpaper.schedule()
 
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        let icon = NSImage(systemSymbolName: "drop.halffull", accessibilityDescription: "Drift")
-        icon?.isTemplate = true
-        statusItem.button?.image = icon
+        statusItem.button?.image = Self.menuBarIcon()
         let menu = NSMenu()
         menu.delegate = self
         statusItem.menu = menu
@@ -55,6 +53,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard preset.id != shownPresetID else { return }
         shownPresetID = preset.id
         controller.setPalette(preset.palette)
+    }
+
+    /// The orb from the app icon as a menu bar glyph: a ring, with a soft
+    /// glow rising through its lower half. A template image, so macOS
+    /// tints it for light and dark menu bars.
+    static func menuBarIcon() -> NSImage {
+        let image = NSImage(size: NSSize(width: 18, height: 18), flipped: false) { rect in
+            let ring = NSBezierPath(ovalIn: rect.insetBy(dx: 2.25, dy: 2.25))
+            ring.lineWidth = 1.3
+            NSColor.black.setStroke()
+            ring.stroke()
+            NSGraphicsContext.saveGraphicsState()
+            NSBezierPath(ovalIn: rect.insetBy(dx: 4.25, dy: 4.25)).addClip()
+            NSGradient(colors: [.black, .black.withAlphaComponent(0.55), .clear],
+                       atLocations: [0, 0.3, 0.62], colorSpace: .sRGB)?
+                .draw(in: rect.insetBy(dx: 4, dy: 4), angle: 90)
+            NSGraphicsContext.restoreGraphicsState()
+            return true
+        }
+        image.isTemplate = true
+        image.accessibilityDescription = "Lull"
+        return image
     }
 
     // MARK: Menu
@@ -127,7 +147,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 systemWallpaper.restoreOriginals()
             }
         }
-        match.toolTip = "Sets the wallpaper in System Settings to a still of Drift's, so Mission Control, the lock screen and the login window match. Turn off to put your own wallpaper back."
+        match.toolTip = "Sets the wallpaper in System Settings to a still of Lull's, so Mission Control, the lock screen and the login window match. Turn off to put your own wallpaper back."
         menu.addItem(match)
         menu.addItem(ClosureMenuItem("Pause on Battery Power", state: settings.pauseOnBattery) { [weak self] in
             guard let self else { return }
@@ -140,7 +160,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         menu.addItem(.separator())
         menu.addItem(ClosureMenuItem("Save Still as PNG…") { [weak self] in self?.saveStill() })
-        menu.addItem(ClosureMenuItem("About Drift") {
+        menu.addItem(ClosureMenuItem("About Lull") {
             NSApp.activate(ignoringOtherApps: true)
             NSApp.orderFrontStandardAboutPanel(options: [
                 .credits: NSAttributedString(
@@ -148,7 +168,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                     attributes: [.font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor.secondaryLabelColor]),
             ])
         })
-        menu.addItem(ClosureMenuItem("Quit Drift", key: "q") { NSApp.terminate(nil) })
+        menu.addItem(ClosureMenuItem("Quit Lull", key: "q") { NSApp.terminate(nil) })
     }
 
     private func header(_ title: String) -> NSMenuItem {
@@ -191,7 +211,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         } catch {
             let alert = NSAlert()
             alert.messageText = "Couldn't change Open at Login"
-            alert.informativeText = "\(error.localizedDescription)\n\nDrift needs to be in your Applications folder for this to work."
+            alert.informativeText = "\(error.localizedDescription)\n\nLull needs to be in your Applications folder for this to work."
             NSApp.activate(ignoringOtherApps: true)
             alert.runModal()
         }
@@ -208,7 +228,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.png]
-        panel.nameFieldStringValue = "Drift – \(Presets.resolve(settings.presetID).name).png"
+        panel.nameFieldStringValue = "Lull – \(Presets.resolve(settings.presetID).name).png"
         NSApp.activate(ignoringOtherApps: true)
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {

@@ -9,11 +9,11 @@ const serif = Instrument_Serif({ variable: "--font-serif", subsets: ["latin"], w
 const bebas = Bebas_Neue({ variable: "--font-bebas", subsets: ["latin"], weight: "400" });
 
 export const metadata: Metadata = {
-  title: "Drift: animated gradient wallpapers for your Mac",
+  title: "Lull: animated gradient wallpapers for your Mac",
   description:
     "A tiny native menu-bar app that turns your desktop into a slowly shifting, grainy gradient. Free, Metal-powered, and it stops the moment you can't see it.",
   openGraph: {
-    title: "Drift: animated gradient wallpapers for your Mac",
+    title: "Lull: animated gradient wallpapers for your Mac",
     description: "A tiny native menu-bar app that turns your desktop into a slowly shifting gradient.",
     images: ["/videos/wisteria-disco.jpg"],
   },

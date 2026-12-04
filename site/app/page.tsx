@@ -24,7 +24,7 @@ export default function Home() {
         <div className="mx-auto flex h-14 max-w-[76rem] items-center gap-6 px-6">
           <a href="#top" className="flex items-center gap-2.5 font-semibold tracking-[-0.01em]">
             <Image src="/icon.png" alt="" width={26} height={26} className="-my-1" />
-            Drift
+            Lull
             <span className="rounded-full border border-line px-2 py-0.5 text-[0.6875rem] font-medium text-faint">v{VERSION}</span>
           </a>
           <div className="ml-auto flex items-center gap-6 text-sm text-muted">
@@ -45,16 +45,16 @@ export default function Home() {
           Version {VERSION} · Free · For Apple silicon Macs
         </div>
         <h1 className="mt-7 font-serif text-[3.25rem] leading-[0.98] tracking-[-0.025em] sm:text-[5.25rem]">
-          A wallpaper that <em className="italic">drifts</em>.
+          A wallpaper that <em className="italic">lulls</em>.
         </h1>
         <p className="mx-auto mt-6 max-w-[36rem] text-[1.0625rem] leading-relaxed text-muted">
-          Drift is a tiny native Mac app that turns your desktop into a slowly
+          Lull is a tiny native Mac app that turns your desktop into a slowly
           shifting, grainy gradient. It lives in your menu bar, runs on Metal,
           and stops the moment you can&apos;t see it.
         </p>
         <div className="mt-9 flex flex-wrap justify-center gap-3">
           <a href="#install" className="rounded-full bg-text px-5 py-2.5 text-sm font-semibold text-ink transition-transform active:scale-[0.97]">
-            Install Drift
+            Install Lull
           </a>
           <a href={REPO} className="flex items-center gap-2 rounded-full border border-line px-5 py-2.5 text-sm font-medium text-text transition-colors hover:border-white/25">
             <GitHubIcon className="h-4 w-4" /> View on GitHub
@@ -72,7 +72,7 @@ export default function Home() {
               <SectionLabel>Install</SectionLabel>
               <h2 className="mt-4 font-serif text-[2.75rem] leading-[1.02] tracking-[-0.02em]">One line in Terminal.</h2>
               <p className="mt-4 max-w-[26rem] leading-relaxed text-muted">
-                Paste it in and Drift downloads, moves itself to Applications and
+                Paste it in and Lull downloads, moves itself to Applications and
                 opens. Run it again whenever you want to update.
               </p>
               <ul className="mt-6 flex flex-col gap-2 text-sm text-muted">
@@ -106,7 +106,7 @@ export default function Home() {
           <h2 className="font-serif text-[2.75rem] leading-[1.02] tracking-[-0.02em]">Give your desktop a pulse.</h2>
           <div className="mt-8 flex justify-center">
             <a href="#install" className="rounded-full bg-text px-5 py-2.5 text-sm font-semibold text-ink transition-transform active:scale-[0.97]">
-              Install Drift
+              Install Lull
             </a>
           </div>
         </section>
@@ -116,7 +116,7 @@ export default function Home() {
         <div className="mx-auto flex max-w-[76rem] flex-col gap-6 px-6 py-10 text-sm text-faint sm:flex-row sm:justify-between">
           <div>
             <div className="flex items-center gap-2 font-semibold text-text">
-              <Image src="/icon.png" alt="" width={20} height={20} /> Drift {VERSION}
+              <Image src="/icon.png" alt="" width={20} height={20} /> Lull {VERSION}
             </div>
             <p className="mt-2 max-w-[28rem] leading-relaxed">
               Gradient shader adapted from{" "}

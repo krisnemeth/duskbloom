@@ -2,7 +2,7 @@ import AppKit
 import UniformTypeIdentifiers
 
 /// Keeps macOS's own wallpaper (what Mission Control, the lock screen and
-/// the login window show) matched to Drift's: a still of each display's
+/// the login window show) matched to Lull's: a still of each display's
 /// current frame, text included, refreshed whenever the look changes.
 ///
 /// The first time it replaces a display's wallpaper it remembers the
@@ -20,7 +20,7 @@ final class SystemWallpaperSync {
 
     let folder: URL = {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        return base.appendingPathComponent("Drift/Wallpapers", isDirectory: true)
+        return base.appendingPathComponent("Lull/Wallpapers", isDirectory: true)
     }()
 
     init(engine: Engine, settings: Settings, controller: WallpaperController) {
@@ -63,7 +63,7 @@ final class SystemWallpaperSync {
                 latest[key] = url
                 removeOldStills(for: key, keeping: url)
             } catch {
-                NSLog("Drift: couldn't set the system wallpaper: \(error.localizedDescription)")
+                NSLog("Lull: couldn't set the system wallpaper: \(error.localizedDescription)")
             }
         }
     }

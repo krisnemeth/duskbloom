@@ -2,8 +2,8 @@
 // are a one-file change here.
 
 export const VERSION = "0.2";
-export const REPO = "https://github.com/krisnemeth/drift";
-export const INSTALL = "curl -fsSL https://raw.githubusercontent.com/krisnemeth/drift/main/install.sh | bash";
+export const REPO = "https://github.com/krisnemeth/lull";
+export const INSTALL = "curl -fsSL https://raw.githubusercontent.com/krisnemeth/lull/main/install.sh | bash";
 export const AUTHOR = { name: "Krisztian Nemeth", site: "krisnemeth.dev", url: "https://krisnemeth.dev" };
 
 export type Preset = {
@@ -14,7 +14,7 @@ export type Preset = {
 };
 
 // Matches Presets.swift. Each has a looping video in /public/videos,
-// rendered by the app itself: `Drift --video <out.mp4> <id> 12`.
+// rendered by the app itself: `Lull --video <out.mp4> <id> 12`.
 export const PRESETS: Preset[] = [
   { id: "wisteria-disco", name: "Wisteria Disco", colors: ["#e0a07f", "#7d52c4", "#140b2e"] },
   { id: "black-ice", name: "Black Ice", colors: ["#7e9dad", "#386164", "#0a1a1d"] },

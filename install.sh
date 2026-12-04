@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# Installs the latest Drift release:
-#   curl -fsSL https://raw.githubusercontent.com/krisnemeth/drift/main/install.sh | bash
+# Installs the latest Lull release:
+#   curl -fsSL https://raw.githubusercontent.com/krisnemeth/lull/main/install.sh | bash
 set -euo pipefail
 
-REPO="krisnemeth/drift"
-URL="https://github.com/$REPO/releases/latest/download/Drift.zip"
+REPO="krisnemeth/lull"
+URL="https://github.com/$REPO/releases/latest/download/Lull.zip"
 
 if [[ "$(uname)" != "Darwin" || "$(uname -m)" != "arm64" ]]; then
-  echo "Drift needs a Mac with Apple silicon (M1 or later)." >&2
+  echo "Lull needs a Mac with Apple silicon (M1 or later)." >&2
   exit 1
 fi
 if [[ "$(sw_vers -productVersion | cut -d. -f1)" -lt 14 ]]; then
-  echo "Drift needs macOS 14 Sonoma or later." >&2
+  echo "Lull needs macOS 14 Sonoma or later." >&2
   exit 1
 fi
 
@@ -22,15 +22,18 @@ mkdir -p "$DEST"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-echo "Downloading Drift…"
-curl -fsSL "$URL" -o "$tmp/Drift.zip"
-ditto -x -k "$tmp/Drift.zip" "$tmp"
+echo "Downloading Lull…"
+curl -fsSL "$URL" -o "$tmp/Lull.zip"
+ditto -x -k "$tmp/Lull.zip" "$tmp"
 
+pkill -x Lull 2>/dev/null || true
+# Lull was called Drift before 0.2.1.
 pkill -x Drift 2>/dev/null || true
 rm -rf "$DEST/Drift.app"
-ditto "$tmp/Drift.app" "$DEST/Drift.app"
+rm -rf "$DEST/Lull.app"
+ditto "$tmp/Lull.app" "$DEST/Lull.app"
 # Downloaded with curl, so there's normally no quarantine flag; clear it anyway.
-xattr -dr com.apple.quarantine "$DEST/Drift.app" 2>/dev/null || true
+xattr -dr com.apple.quarantine "$DEST/Lull.app" 2>/dev/null || true
 
-open "$DEST/Drift.app"
-echo "✓ Installed to $DEST/Drift.app. Look for the drop icon in your menu bar."
+open "$DEST/Lull.app"
+echo "✓ Installed to $DEST/Lull.app. Look for the drop icon in your menu bar."
