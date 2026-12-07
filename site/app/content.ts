@@ -6,6 +6,11 @@ export const REPO = "https://github.com/krisnemeth/lull";
 /** The latest release's installer: open it and drag Lull into Applications. */
 export const DOWNLOAD = `${REPO}/releases/latest/download/Lull.dmg`;
 export const INSTALL = "curl -fsSL https://raw.githubusercontent.com/krisnemeth/lull/main/install.sh | bash";
+/** Lull for GNOME: a GNOME Shell extension, installed from its repo. */
+export const LINUX_REPO = "https://github.com/krisnemeth/lull-gnome";
+export const LINUX_UUID = "lull@krisnemeth.github.io";
+export const LINUX_INSTALL = [`git clone ${LINUX_REPO}.git`, "cd lull-gnome", "./install.sh"];
+export const LINUX_REQUIREMENTS = ["GNOME 45 or later", "Ubuntu 24.04, Debian 13, Fedora 39 or later"];
 export const AUTHOR = {
   name: "Krisztian Nemeth",
   github: "https://github.com/krisnemeth",

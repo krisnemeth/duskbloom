@@ -1,5 +1,6 @@
 import Image from "next/image";
 import ContactForm from "./components/ContactForm";
+import CopyButton from "./components/CopyButton";
 import CopyCommand from "./components/CopyCommand";
 import Features from "./components/Features";
 import Footer from "./components/Footer";
@@ -7,14 +8,50 @@ import Overview from "./components/Overview";
 import Showcase from "./components/Showcase";
 import Terminal from "./components/Terminal";
 import Navbar from "./components/Navbar";
+import SectionLink from "./components/SectionLink";
 import { DownloadIcon, GitHubIcon } from "./components/icons";
-import { AUTHOR, DOWNLOAD, REPO, REQUIREMENTS } from "./content";
+import { AUTHOR, DOWNLOAD, INSTALL, LINUX_INSTALL, LINUX_REPO, LINUX_REQUIREMENTS, LINUX_UUID, REPO, REQUIREMENTS } from "./content";
 
-const STEPS = [
-  { title: "Copy the command", body: "From the top of this page, or the Terminal window here." },
+type Step = { title: string; body: React.ReactNode; copy?: { text: string; label: string } };
+
+const MAC_STEPS: Step[] = [
+  { title: "Copy the command", body: "One line, from here or the top of the page.", copy: { text: INSTALL, label: "Copy command" } },
   { title: "Paste it into Terminal", body: "Press Return. Lull downloads, moves itself to Applications and opens." },
   { title: "Pick a style", body: "Click Lull's icon in the menu bar, choose a style, then a palette." },
 ];
+
+const LINUX_STEPS: Step[] = [
+  { title: "Copy the commands", body: "They fetch Lull for GNOME and run its installer.", copy: { text: LINUX_INSTALL.join(" && "), label: "Copy commands" } },
+  { title: "Paste them into a terminal", body: "Press Enter, then log out and back in: GNOME only picks up a new extension when you sign in." },
+  {
+    title: "Turn it on",
+    body: <>Run <code className="break-all font-mono text-[0.8125rem] text-text">gnome-extensions enable {LINUX_UUID}</code>, then pick a style from Lull&apos;s icon in the top bar.</>,
+  },
+];
+
+const CARD = "flex flex-col rounded-2xl border border-line bg-panel/60 p-6 shadow-[0_1px_2px_rgb(13_14_16/0.04),0_16px_40px_-28px_rgb(13_14_16/0.18)] sm:p-8";
+
+function InstallCard({ label, title, steps, children }: { label: string; title: string; steps: Step[]; children: React.ReactNode }) {
+  return (
+    <div className={CARD}>
+      <div className="text-xs font-medium uppercase tracking-[0.2em] text-faint">{label}</div>
+      <h3 className="mt-3 font-serif text-[1.75rem] leading-[1.1] tracking-[-0.015em]">{title}</h3>
+      <ol className="mt-6 flex flex-col gap-5">
+        {steps.map((step, i) => (
+          <li key={step.title} className="flex gap-4">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line font-mono text-xs text-muted">{i + 1}</span>
+            <div className="min-w-0">
+              <div className="font-semibold tracking-[-0.01em]">{step.title}</div>
+              <p className="mt-1 text-[0.9375rem] leading-relaxed text-muted">{step.body}</p>
+              {step.copy && <CopyButton text={step.copy.text} label={step.copy.label} />}
+            </div>
+          </li>
+        ))}
+      </ol>
+      <div className="mt-auto pt-6 text-sm leading-relaxed text-faint">{children}</div>
+    </div>
+  );
+}
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return <div className="text-xs font-medium uppercase tracking-[0.2em] text-faint">{children}</div>;
@@ -54,10 +91,10 @@ export default function Home() {
         <div className="mt-8">
           <CopyCommand />
           <p className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm text-faint">
-            <span>Paste it into Terminal to install, or</span>
-            <a href={DOWNLOAD} className="flex items-center gap-1.5 rounded-full border border-line bg-panel px-3.5 py-1.5 font-medium text-text transition-colors hover:border-faint">
-              <DownloadIcon className="size-3.5" /> Download for Mac
-            </a>
+            <span>Paste it into Terminal on a Mac, or</span>
+            <SectionLink id="installation" className="flex items-center gap-1.5 rounded-full border border-line bg-panel px-3.5 py-1.5 font-medium text-text transition-colors hover:border-faint">
+              <DownloadIcon className="size-3.5" /> Download for Mac or Linux
+            </SectionLink>
           </p>
           <a href={REPO} className="mx-auto mt-4 flex w-fit items-center gap-1.5 text-sm text-muted hover:text-text">
             <GitHubIcon className="h-3.5 w-3.5" /> View on GitHub
@@ -74,36 +111,32 @@ export default function Home() {
           <Overview />
         </section>
 
-        {/* Installation: how */}
+        {/* Installation: how, on a Mac or on Linux */}
         <section id="installation" className="scroll-mt-24 pt-32">
-          <div className="grid gap-12 md:grid-cols-[1fr_1.35fr]">
-            <div>
-              <SectionLabel>Installation</SectionLabel>
-              <h2 className="mt-4 font-serif text-[2.75rem] leading-[1.02] tracking-[-0.02em]">Three steps, one line.</h2>
-              <ol className="mt-8 flex flex-col gap-6">
-                {STEPS.map((step, i) => (
-                  <li key={step.title} className="flex gap-4">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line font-mono text-xs text-muted">{i + 1}</span>
-                    <div>
-                      <div className="font-semibold tracking-[-0.01em]">{step.title}</div>
-                      <p className="mt-1 text-[0.9375rem] leading-relaxed text-muted">{step.body}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-              <p className="mt-8 text-sm leading-relaxed text-faint">
+          <SectionHeading label="Installation" title="Three steps, on Mac or Linux." />
+          <div className="grid gap-6 md:grid-cols-2">
+            <div className="md:col-span-2">
+              <Terminal />
+            </div>
+            <InstallCard label="Mac" title="On a Mac" steps={MAC_STEPS}>
+              <p>
                 Needs {REQUIREMENTS.slice(0, 2).join(" and ")}. Run the command again to update.{" "}
                 <a href={`${REPO}/blob/main/install.sh`} className="text-muted underline underline-offset-4 hover:text-text">Read the script</a>.
               </p>
-              <p className="mt-3 text-sm leading-relaxed text-faint">
+              <p className="mt-3">
                 Rather download it?{" "}
                 <a href={DOWNLOAD} className="text-muted underline underline-offset-4 hover:text-text">Get Lull.dmg</a>,
                 open it and drag Lull into Applications. It isn&apos;t notarised by Apple yet,
                 so the first time macOS will stop it: open System Settings, then Privacy &amp;
                 Security, and click Open Anyway.
               </p>
-            </div>
-            <Terminal />
+            </InstallCard>
+            <InstallCard label="Linux" title="On Linux, with GNOME" steps={LINUX_STEPS}>
+              <p>
+                Needs {LINUX_REQUIREMENTS[0]}: {LINUX_REQUIREMENTS[1]}.{" "}
+                <a href={LINUX_REPO} className="text-muted underline underline-offset-4 hover:text-text">View it on GitHub</a>.
+              </p>
+            </InstallCard>
           </div>
         </section>
 

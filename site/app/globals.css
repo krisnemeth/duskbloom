@@ -102,3 +102,9 @@ html {
   ::view-transition-old(root),
   ::view-transition-new(root) { animation: none !important; }
 }
+
+/* The install terminal, switching between the Mac and Ubuntu sessions. */
+@keyframes terminal-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

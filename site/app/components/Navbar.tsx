@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { DOWNLOAD } from "../content";
 import { isPlainClick, scrollToSection, scrollToY, sectionY } from "../lib/scroll";
 import { getThemeChoice, setThemeChoice, subscribeTheme, type ThemeChoice } from "../lib/theme";
 import { CheckIcon, CloseIcon, DownloadIcon, MenuIcon, MonitorIcon, MoonIcon, SunIcon } from "./icons";
@@ -242,13 +241,14 @@ export default function Navbar() {
             </nav>
 
             <div className="flex items-center gap-2">
-              <a
-                href={DOWNLOAD}
+              <Link
+                href="/#installation"
+                onClick={(e) => onSectionClick(e, "installation")}
                 className="hidden h-9 items-center gap-2 rounded-full bg-text px-4 text-sm font-medium text-paper transition-opacity hover:opacity-90 md:inline-flex"
               >
                 <DownloadIcon className="size-4" />
                 Download
-              </a>
+              </Link>
               <div className="hidden md:block">{themeButton}</div>
               <button
                 ref={menuButton}
@@ -289,9 +289,9 @@ export default function Navbar() {
               </Link>
             </nav>
             <div className="flex items-center gap-2 p-2">
-              <a href={DOWNLOAD} className="inline-flex h-9 items-center gap-2 rounded-full bg-text px-4 text-sm font-medium text-paper">
+              <Link href="/#installation" onClick={(e) => onSectionClick(e, "installation")} className="inline-flex h-9 items-center gap-2 rounded-full bg-text px-4 text-sm font-medium text-paper">
                 <DownloadIcon className="size-4" /> Download
-              </a>
+              </Link>
               {themeButton}
             </div>
           </Expander>

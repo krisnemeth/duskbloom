@@ -4,6 +4,10 @@ Animated gradient wallpapers for macOS. Lull is a lightweight menu-bar app
 that draws a slowly shifting gradient behind your desktop icons, on every
 display and every Space.
 
+There's also a Linux version, [Lull for GNOME](https://github.com/krisnemeth/lull-gnome):
+the same styles and palettes as a GNOME Shell extension. See
+[On Linux](#on-linux) below.
+
 - **Native and light.** Written in Swift with a Metal shader. Each display
   renders at its panel's real resolution, paced by its own display link at
   30 fps, and stops completely when the desktop is covered, the screen is
@@ -25,7 +29,8 @@ display and every Space.
   display's full native resolution.
 - Speed, frame rate, resolution, pause on battery, open at login.
 
-Requires a Mac with Apple silicon (M1 or later) and macOS 14 Sonoma or later.
+Requires a Mac with Apple silicon (M1 or later) and macOS 14 Sonoma or later,
+or Linux with GNOME 45 or later.
 
 ## What it costs
 
@@ -61,6 +66,8 @@ resolution (0.75 and 0.5 pixels per point) and the display scales them up.
 
 ## Installation
 
+### On a Mac
+
 Open **Terminal** and paste:
 
 ```sh
@@ -88,7 +95,29 @@ make dmg       # or build dist/Lull.dmg, the drag-to-Applications installer
 make run       # or just build and run, for development
 ```
 
+### On Linux
+
+Lull for GNOME needs GNOME 45 or later: Ubuntu 24.04, Debian 13, Fedora 39
+or later. It works on Wayland and X11. Open a terminal and paste:
+
+```sh
+git clone https://github.com/krisnemeth/lull-gnome.git && cd lull-gnome && ./install.sh
+```
+
+GNOME only picks up a new extension when you sign in, so log out and back
+in, then turn it on:
+
+```sh
+gnome-extensions enable lull@krisnemeth.github.io
+```
+
+Lull's icon appears in the top bar. To update, run `git pull && ./install.sh`
+in the `lull-gnome` folder. To remove it, run
+`gnome-extensions uninstall lull@krisnemeth.github.io`.
+
 ## Uninstall
+
+On a Mac:
 
 1. In Lull's menu, turn off **Match System Wallpaper** to get your own
    wallpaper back.
