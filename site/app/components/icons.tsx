@@ -28,3 +28,9 @@ export function GitHubIcon({ className = "" }: Props) {
     </svg>
   );
 }
+export const PencilIcon = (p: Props) => (
+  <Line {...p}><path d="M21.17 6.81a1 1 0 0 0-3.98-3.98L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5zM15 5l4 4" /></Line>
+);
+export const PointerIcon = (p: Props) => (
+  <Line {...p}><path d="M14 4.1 12 6M5.1 8l-2.9-.8M6 12l-1.9 2M7.2 2.2 8 5.1M9.04 9.69a.5.5 0 0 1 .65-.65l11 4.5a.5.5 0 0 1-.07.95l-4.35 1.04a1 1 0 0 0-.74.74l-1.04 4.35a.5.5 0 0 1-.95.07z" /></Line>
+);

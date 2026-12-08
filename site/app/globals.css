@@ -108,3 +108,19 @@ html {
   from { opacity: 0; }
   to { opacity: 1; }
 }
+
+/* Everything clickable shows the pointer. Tailwind leaves buttons on the
+   arrow, as browsers do. */
+@layer base {
+  button:not(:disabled),
+  [role="button"],
+  [role="radio"],
+  select,
+  summary,
+  label:has(input),
+  input[type="color"],
+  input[type="checkbox"],
+  input[type="radio"] {
+    cursor: pointer;
+  }
+}

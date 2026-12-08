@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { INSTALL, LINUX_INSTALL, LINUX_UUID } from "../content";
+import { INSTALL, LINUX_INSTALL, LINUX_INSTALL_LINE, LINUX_UUID } from "../content";
 
 type Line = { text: string; tone?: string; delay: number };
 type Entry = { cmd: string; cwd?: string; out: Line[] };
@@ -27,7 +27,7 @@ const SESSIONS: Session[] = [
   {
     id: "ubuntu",
     title: "Ubuntu Terminal",
-    copy: LINUX_INSTALL.join(" && "),
+    copy: LINUX_INSTALL_LINE,
     entries: [
       { cmd: LINUX_INSTALL[0], cwd: "~", out: [{ text: "Cloning into 'lull-gnome'...", delay: 700 }] },
       { cmd: LINUX_INSTALL[1], cwd: "~", out: [] },

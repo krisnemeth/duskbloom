@@ -10,6 +10,8 @@ export const INSTALL = "curl -fsSL https://raw.githubusercontent.com/krisnemeth/
 export const LINUX_REPO = "https://github.com/krisnemeth/lull-gnome";
 export const LINUX_UUID = "lull@krisnemeth.github.io";
 export const LINUX_INSTALL = [`git clone ${LINUX_REPO}.git`, "cd lull-gnome", "./install.sh"];
+/** The Linux install as one line, to paste. */
+export const LINUX_INSTALL_LINE = LINUX_INSTALL.join(" && ");
 export const LINUX_REQUIREMENTS = ["GNOME 45 or later", "Ubuntu 24.04, Debian 13, Fedora 39 or later"];
 export const AUTHOR = {
   name: "Krisztian Nemeth",

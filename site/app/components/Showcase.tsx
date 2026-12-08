@@ -2,15 +2,21 @@
 
 import { useEffect, useRef, useState } from "react";
 import MacBook from "./MacBook";
+import ThinkPad from "./ThinkPad";
+import { UbuntuDock, UbuntuTopBar } from "./UbuntuDesktop";
+import { usePlatform } from "../lib/platform";
 import Dock from "./Dock";
 import MenuBar from "./MenuBar";
 import { PRESETS, STYLES } from "../content";
 
-// The showcase: a MacBook sitting on the page, playing the app's own render
-// of each style, each in one of the palettes. The laptop starts tipped back
+// The showcase: a laptop sitting on the page, playing the app's own render
+// of each style, each in one of the palettes. Mac visitors see a MacBook
+// with macOS on it; Linux visitors a ThinkPad-style laptop running Ubuntu. The laptop starts tipped back
 // and settles flat as it scrolls into view. The buttons below switch
 // styles; the new video fades in once it's actually playing.
 export default function Showcase() {
+  const linux = usePlatform() === "linux";
+  const Laptop = linux ? ThinkPad : MacBook;
   const [active, setActive] = useState(0); // the style asked for
   const [shown, setShown] = useState(0); // the style whose video is visible
   const videos = useRef<(HTMLVideoElement | null)[]>([]);
@@ -65,7 +71,7 @@ export default function Showcase() {
   }, [shown]);
 
   return (
-    <section id="showcase" aria-label="Showcase: Lull's styles on a MacBook" className="relative scroll-mt-24 px-4 pt-8 sm:px-6">
+    <section id="showcase" aria-label={`Showcase: Lull's styles on ${linux ? "Ubuntu" : "a MacBook"}`} className="relative scroll-mt-24 px-4 pt-8 sm:px-6">
       {/* Where the nav lands */}
       <div data-section-start aria-hidden />
       <div
@@ -83,7 +89,7 @@ export default function Showcase() {
                 "translateY(calc((1 - var(--p)) * 6%)) rotateX(calc((1 - var(--p)) * 24deg)) scale(calc(0.9 + var(--p) * 0.1))",
             }}
           >
-            <MacBook>
+            <Laptop>
               {STYLES.map((style, i) => (
                 <video
                   key={style.id}
@@ -101,9 +107,18 @@ export default function Showcase() {
                 />
               ))}
               <div className="grain" />
-              <MenuBar />
-              <Dock />
-            </MacBook>
+              {linux ? (
+                <>
+                  <UbuntuTopBar />
+                  <UbuntuDock />
+                </>
+              ) : (
+                <>
+                  <MenuBar />
+                  <Dock />
+                </>
+              )}
+            </Laptop>
           </div>
         </div>
 

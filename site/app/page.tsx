@@ -9,7 +9,7 @@ import Showcase from "./components/Showcase";
 import Terminal from "./components/Terminal";
 import Navbar from "./components/Navbar";
 import { GitHubIcon } from "./components/icons";
-import { AUTHOR, INSTALL, LINUX_INSTALL, LINUX_REPO, LINUX_REQUIREMENTS, LINUX_UUID, REPO, REQUIREMENTS } from "./content";
+import { AUTHOR, INSTALL, LINUX_INSTALL_LINE, LINUX_REPO, LINUX_REQUIREMENTS, LINUX_UUID, REPO, REQUIREMENTS } from "./content";
 
 type Step = { title: string; body: React.ReactNode; copy?: { text: string; label: string } };
 
@@ -20,7 +20,7 @@ const MAC_STEPS: Step[] = [
 ];
 
 const LINUX_STEPS: Step[] = [
-  { title: "Copy the commands", body: "They fetch Lull for GNOME and run its installer.", copy: { text: LINUX_INSTALL.join(" && "), label: "Copy commands" } },
+  { title: "Copy the commands", body: "They fetch Lull for GNOME and run its installer.", copy: { text: LINUX_INSTALL_LINE, label: "Copy commands" } },
   { title: "Paste them into a terminal", body: "Press Enter, then log out and back in: GNOME only picks up a new extension when you sign in." },
   {
     title: "Turn it on",
@@ -84,8 +84,12 @@ export default function Home() {
           A quiet moment, <em className="whitespace-nowrap italic">on loop.</em>
         </h1>
         <p className="mx-auto mt-5 max-w-[36rem] text-[1.0625rem] leading-relaxed text-muted">
-          A light, animated wallpaper app that rests when you can&apos;t see
-          it. Built natively for Mac and Linux.
+          A light, animated wallpaper app that
+          {/* Phones break here too, so each line holds together */}
+          <br className="sm:hidden" />{" "}
+          rests when you can&apos;t see it.
+          <br />
+          Built natively for Mac and Linux.
         </p>
         <div className="mt-8">
           <CopyCommand />

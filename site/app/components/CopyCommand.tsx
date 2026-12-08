@@ -1,16 +1,19 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { INSTALL } from "../content";
+import { INSTALL, LINUX_INSTALL_LINE } from "../content";
+import { usePlatform } from "../lib/platform";
 
-// The install command, ready to copy: the hero's one call to action.
+// The install command, ready to copy: the hero's one call to action. On
+// Linux it's Lull for GNOME's.
 export default function CopyCommand() {
+  const command = usePlatform() === "linux" ? LINUX_INSTALL_LINE : INSTALL;
   const [copied, setCopied] = useState(false);
   const timer = useRef<number>(0);
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(INSTALL);
+      await navigator.clipboard.writeText(command);
     } catch {
       return; // no clipboard access; the command is still selectable
     }
@@ -23,7 +26,7 @@ export default function CopyCommand() {
     <div className="mx-auto flex w-full max-w-[calc(49rem+16px)] items-center gap-3 rounded-full border border-line bg-panel py-2 pl-5 pr-2 text-left shadow-[0_1px_2px_rgb(13_14_16/0.05),0_8px_24px_-12px_rgb(13_14_16/0.12)]">
       <span aria-hidden className="select-none font-mono text-sm text-faint">$</span>
       <code className="min-w-0 flex-1 select-all overflow-x-auto whitespace-nowrap py-1 font-mono text-[0.8125rem] text-text [scrollbar-width:none]">
-        {INSTALL}
+        {command}
       </code>
       <button
         type="button"

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { AUTHOR } from "../content";
+import IconCredit from "./IconCredit";
 
 // The copyright year. Cached, so pages still prerender; it's refreshed
 // when the cache is, well within any new year.
@@ -24,6 +25,7 @@ export default function Footer() {
             © <Year /> · Built by{" "}
             <a href={AUTHOR.github} target="_blank" rel="noopener noreferrer" className="text-muted hover:text-text">{AUTHOR.name}</a>
           </span>
+          <IconCredit />
         </p>
       </div>
     </footer>

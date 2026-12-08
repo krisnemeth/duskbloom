@@ -24,7 +24,7 @@ export default function MenuBar() {
 
 // Lull's menu bar glyph, as in the app: the icon's squircle as an outline,
 // with a soft glow inside, a little low. Paths from Snapshot.squircle.
-function LullIcon() {
+export function LullIcon() {
   return (
     <svg viewBox="0 0 18 18" className="h-[1.3cqw] w-[1.3cqw]" aria-hidden>
       <defs>

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { PRESETS, STYLES } from "../content";
 import { Card, Tile } from "./Card";
+import { PencilIcon, PointerIcon } from "./icons";
 
 type Colors = [string, string, string];
 const SLOTS = ["Light", "Mid-tone", "Dark"] as const;
@@ -25,21 +26,25 @@ export default function Overview() {
       <Card
         className="md:col-span-4 md:row-span-2"
         title="Your colours, or ours"
-        body="Seven palettes built in, or name and save your own: three colours, picked by eye or by hex code. Every palette fits every style. Try it here."
+        body="Seven palettes built in, or name and save your own: three colours, picked by eye or by hex code. Every palette fits every style."
       >
         <div className="relative min-h-[16rem] flex-1 border-b border-line transition-[background] duration-500" style={{ background: preview(colors) }}>
           <div className="grain" />
+          {/* Says it's live: the colours below are controls */}
+          <div className="absolute left-5 top-5 flex items-center gap-1.5 rounded-full bg-black/25 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-md">
+            <PointerIcon className="size-3.5" /> Try it: pick a colour or a palette
+          </div>
           <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-4 p-5">
             {/* The three colours */}
             <div className="flex gap-1 rounded-full bg-black/25 p-1.5 backdrop-blur-md">
               {SLOTS.map((label, i) => (
-                <label key={label} className="group flex cursor-pointer items-center gap-2 rounded-full py-1.5 pl-1.5 pr-3 text-white transition-colors hover:bg-white/10">
+                <label key={label} className="group flex items-center gap-2 rounded-full py-1.5 pl-1.5 pr-2.5 text-white ring-1 ring-inset ring-white/15 transition-colors hover:bg-white/15 hover:ring-white/30">
                   <span className="relative h-6 w-6 overflow-hidden rounded-full ring-2 ring-white/70" style={{ background: colors[i] }}>
                     <input
                       type="color"
                       value={colors[i]}
                       onChange={(e) => setColors((c) => c.map((v, j) => (j === i ? e.target.value : v)) as Colors)}
-                      className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                      className="absolute inset-0 h-full w-full opacity-0"
                       aria-label={`${label} colour`}
                     />
                   </span>
@@ -47,6 +52,7 @@ export default function Overview() {
                     <span className="block text-[0.6875rem] text-white/70">{label}</span>
                     <span className="block font-mono text-xs uppercase">{colors[i]}</span>
                   </span>
+                  <PencilIcon className="size-3 text-white/60 transition-colors group-hover:text-white" />
                 </label>
               ))}
             </div>
