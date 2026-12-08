@@ -183,14 +183,20 @@ hashes are replaced with integer (PCG) hashes, which are exact and cheaper.
 ## Releasing
 
 ```sh
-echo 0.2.0 > VERSION
-make zip   # → dist/Lull.zip
-gh release create v0.2.0 dist/Lull.zip --title "Lull 0.2.0"
+echo 1.2.0 > VERSION
+make zip dmg   # → dist/Lull.zip and dist/Lull.dmg
+gh release create v1.2.0 dist/Lull.zip dist/Lull.dmg --title "Lull 1.2.0"
 ```
+
+Lull's menu offers the release to everyone within six hours. Then add it
+to the website's changelog (`CHANGELOG` in `app/content.ts` in
+[lull-site](https://github.com/krisnemeth/lull-site)). A new style also
+goes in the site's showcase: see that repo's README.
 
 ## Website
 
-The landing page lives in [`site/`](site).
+The website is its own repo, [krisnemeth/lull-site](https://github.com/krisnemeth/lull-site).
+Its showcase videos are rendered by this app (`Lull --video`).
 
 ## Credits
 
