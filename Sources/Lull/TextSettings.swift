@@ -44,14 +44,28 @@ struct TextSettingsView: View {
             }
 
             Section("Font") {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
-                    ForEach(Fonts.all) { font in
-                        FontTile(font: font, selected: model.style.fontID == font.id) {
-                            model.style.fontID = font.id
+                fontGrid(.display)
+            }
+
+            Section("Monospace") {
+                fontGrid(.mono)
+            }
+
+            Section("Spacing") {
+                LabeledContent("Letters") {
+                    HStack {
+                        Slider(value: $model.style.letterSpacing, in: -0.1...0.5)
+                        resetButton(model.style.letterSpacing != 0) { model.style.letterSpacing = 0 }
+                    }
+                }
+                LabeledContent("Lines") {
+                    HStack {
+                        Slider(value: $model.style.lineSpacing, in: 0...1.5)
+                        resetButton(model.style.lineSpacing != TextStyle().lineSpacing) {
+                            model.style.lineSpacing = TextStyle().lineSpacing
                         }
                     }
                 }
-                .padding(.vertical, 4)
             }
 
             Section("Layout") {
@@ -84,8 +98,32 @@ struct TextSettingsView: View {
             .disabled(!model.style.enabled)
         }
         .formStyle(.grouped)
-        .frame(width: 420)
+        .frame(width: 440)
         .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+extension TextSettingsView {
+    private func fontGrid(_ kind: FontChoice.Kind) -> some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
+            ForEach(Fonts.all.filter { $0.kind == kind }) { font in
+                FontTile(font: font, selected: model.style.fontID == font.id) {
+                    model.style.fontID = font.id
+                }
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    /// Puts a slider back to its default; hidden while it's there.
+    private func resetButton(_ visible: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: "arrow.counterclockwise")
+        }
+        .buttonStyle(.borderless)
+        .help("Reset")
+        .opacity(visible ? 1 : 0)
+        .disabled(!visible)
     }
 }
 

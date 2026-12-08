@@ -71,6 +71,8 @@ struct Uniforms {
         // The orb's inside is tinted, like the original's deep blue.
         case .orb: colors = [palette.mid, palette.light, palette.dark.mixed(with: palette.mid, 0.45)]
         case .blinds: colors = [palette.dark, palette.mid, palette.light]
+        // Light, mid-tone, and the mid-tone turned towards blue for the cool clouds.
+        case .bWall: colors = [palette.light, palette.mid, palette.mid.turned(by: 2.35)]
         }
         if style == .aurora {
             let s = Oklch.stops(colors)

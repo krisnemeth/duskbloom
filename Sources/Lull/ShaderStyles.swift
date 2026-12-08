@@ -374,5 +374,138 @@ extension Shader {
         col += grain * BLINDS_NOISE * (0.45 + 0.55 * smoothstep(0.0, 0.5, luma));
         return float4(clamp(col, 0.0, 1.0), 1.0);
     }
+
+    // B-Wall: a wall of glowing vertical threads in the dark. Soft clouds
+    // of colour drift behind it and light the threads they pass; now and
+    // then a band of red light swells up across the middle. At the top and
+    // bottom it fades out of view into a drifting haze.
+    // Original to Lull.
+
+    constant float BWALL_PITCH = 9.0;     // points between threads, on average
+
+    // Three octaves: the light is soft, so a fourth wouldn't show.
+    float bwallFbm(float2 p) {
+        float sum = 0.0, amp = 0.5;
+        for (int i = 0; i < 3; i++) {
+            sum += amp * noise(p);
+            p = float2(1.6 * p.x - 1.2 * p.y, 1.2 * p.x + 1.6 * p.y) + float2(7.3, 2.9);
+            amp *= 0.5;
+        }
+        return sum / 0.875;
+    }
+
+    // The light behind the wall at `p` (short side = 1): how bright, and
+    // how cool.
+    float2 bwallLight(float2 p, float t) {
+        float2 q = float2(p.x * 1.6, p.y * 0.9);
+        float n = noise(q * 0.7 + float2(0.0, t * 0.04));
+        float2 w = float2(n, 0.5 + 0.5 * sin(n * 4.0 + 1.3));  // one layer warps both ways
+        float f = bwallFbm(q + 2.0 * w + float2(t * 0.02, 0.0));
+        // A hot patch wanders along the wall.
+        float2 hot = float2(0.6 * sin(t * 0.045), 0.15 * sin(t * 0.07 + 1.0));
+        float2 d = (p - hot) * float2(0.8, 1.2);
+        float glow = exp(-dot(d, d) * 1.8);
+        float v = smoothstep(0.4, 0.7, f) * (0.55 + 1.0 * glow) + 0.5 * glow * f;
+        float cool = smoothstep(0.35, 0.85, w.y);
+        return float2(v, cool);
+    }
+
+    // The threads at a point, 0 to ~1, for the red, middle and blue
+    // fringes at once: unevenly spaced, each with its own width and
+    // brightness, beaded along its length and swaying a little.
+    float3 bwallThreads(float2 frag, float t) {
+        float3 sum = float3(0.0);
+        // This cell's thread and the nearer neighbour's: one further off
+        // is too far to show.
+        float cell = floor(frag.x / BWALL_PITCH);
+        float side = frag.x / BWALL_PITCH - cell < 0.5 ? -1.0 : 1.0;
+        for (int k = 0; k < 2; k++) {
+            float id = cell + float(k) * side;
+            float2 h = float2(pcg2d(uint2(int2(int(id) + 4096, 17)))) * (1.0 / 4294967296.0);
+            float h3 = fract(h.x * 7.13 + h.y * 3.71);
+            float x0 = (id + 0.2 + 0.6 * h.x) * BWALL_PITCH + 1.2 * sin(frag.y * 0.011 + t * 0.35 + id * 0.7);
+            float inv = 1.0 / (0.8 + 1.4 * h.y);
+            float d = (frag.x - x0) * inv, f = 0.5 * inv;  // the fringes sit half a point either side
+            float bright = 0.3 + 0.7 * h3 * (0.65 + 0.35 * sin(t * 0.3 + id * 1.3));
+            float bead = 0.8 + 0.2 * cos((frag.y / 3.4 + h.x * 10.0) * 2.0 * M_PI_F);
+            float3 dd = float3(d + f, d, d - f);
+            sum += exp(-dd * dd) * (bright * bead);
+        }
+        return sum;
+    }
+
+    // Red light swelling up from behind the wall now and then: a bright
+    // horizontal core in a softer cloud. Up to two at once, each on its own
+    // uneven beat. 0 to ~1.5.
+    float bwallGlow(float2 frag, float2 res, float unit, float t) {
+        float glow = 0.0;
+        for (int k = 0; k < 2; k++) {
+            float u = t / (20.0 + 7.0 * float(k)) + float(k) * 0.43;
+            float n = floor(u), ph = u - n;
+            float h1 = hash01(float2(n + 9000.0, float(k) * 19.0 + 1.0), 9u);
+            float h2 = hash01(float2(n + 9000.0, float(k) * 19.0 + 2.0), 9u);
+            float h3 = hash01(float2(n + 9000.0, float(k) * 19.0 + 3.0), 9u);
+            float env = smoothstep(0.0, 0.45, ph) * smoothstep(1.0, 0.6, ph) * step(0.2, h3);
+            if (env <= 0.0) continue;  // the same for every pixel, so skipping is free
+            float2 c = float2((0.2 + 0.6 * h1) * res.x, 0.5 * res.y);  // across the middle
+            float2 d = (frag - c) / unit;
+            if (abs(d.y) > 0.7) continue;  // too far above or below to show
+            // The core's edge wavers, so it isn't a clean stripe; mixed
+            // waves, as cheap as they come.
+            float x = d.x * 6.0 + h3 * 9.0;
+            float edge = 0.035 * (1.0 + 0.3 * sin(x + t * 0.3) + 0.2 * sin(x * 2.3 - t * 0.2) + 0.1 * sin(x * 4.1 + t * 0.5));
+            float core = exp(-d.y * d.y / (edge * edge) - d.x * d.x / (0.6 + 0.5 * h3));
+            float2 e = d * float2(0.9, 2.2);
+            float cloud = exp(-dot(e, e) * 3.0) * (0.75 + 0.25 * sin(d.x * 9.0 + d.y * 5.0 - t * 0.15)
+                                                  + 0.2 * sin(d.x * 17.0 - d.y * 11.0 + t * 0.1));
+            glow += env * (core + 0.6 * cloud);
+        }
+        return glow;
+    }
+
+    fragment float4 fbwall(VOut in [[stage_in]], constant Uniforms& U [[buffer(0)]]) {
+        float2 res = float2(U.canvasW, U.canvasH);
+        float2 frag = canvasPoint(in.position, U);
+        float unit = min(res.x, res.y);
+        float t = U.time;
+        float3 bg = bgColor(U), light = color1(U), mid = color2(U);
+
+        // The wall fills the screen. The middle stays lit, an oval
+        // following the screen's shape; darkness drifts in only around it.
+        float2 p = (frag - 0.5 * res) / unit;
+        float2 l = bwallLight(p, t);
+        float2 o = (frag / res - 0.5) * 2.0;  // -1 to 1 across and up
+        float edges = smoothstep(0.62, 1.2, length(o));
+        float v = mix(0.62 + 0.4 * l.x, l.x, edges);
+        float red = bwallGlow(frag, res, unit, t);
+        float3 tint = mix(mid, color3(U), 0.85 * l.y);  // color3: the cool colour, from Engine
+        float3 col = mix(bg, tint, smoothstep(0.03, 0.5, v));
+        col = mix(col, light, smoothstep(0.5, 1.0, v));
+        col += smoothstep(0.95, 1.3, v) * 0.3;  // white-hot where it's brightest
+
+        // The wall: its threads, with faint red and blue fringes.
+        float3 th = bwallThreads(frag, t);
+        th = mix(float3(th.g), th, 0.5);
+        float3 c = bg + (col - bg) * (0.08 + 1.8 * th);
+        c += mid * red * (0.22 + 1.1 * th);  // the red light, on and between the threads
+
+        // A haze at the top and bottom, lit by the wall and slowly
+        // drifting, that thickens and darkens towards the edge, so the wall
+        // fades out of view. Only worked out near the edges.
+        float e = min(frag.y, res.y - frag.y);
+        if (e < 0.2 * res.y) {
+            float2 m = frag / unit;
+            float far = frag.y < 0.5 * res.y ? 0.0 : 37.0;  // top and bottom drift apart
+            float drift = noise(float2(m.x * 2.5 - t * 0.05 + far, m.y * 7.0 + t * 0.02))
+                        + 0.5 * noise(float2(m.x * 6.0 + t * 0.07, m.y * 14.0 - t * 0.03 + far));
+            float band = 0.14 * res.y * (0.8 + 0.4 * noise(float2(m.x * 1.5 + 20.0 + far, t * 0.04)));
+            float cover = 1.0 - smoothstep(0.0, band, e);
+            float haze = cover * mix(smoothstep(0.35, 1.1, drift), 1.0, cover * cover);
+            float3 lit = bg * 0.5 + (col - bg) * 0.6 + mid * red * 0.4;
+            c = mix(c, mix(lit, bg * 0.35, cover * cover), haze);
+        }
+        c += (hash01(in.position.xy, U.grainSeed) - 0.5) / 255.0;
+        return float4(clamp(c, 0.0, 1.0), 1.0);
+    }
     """
 }

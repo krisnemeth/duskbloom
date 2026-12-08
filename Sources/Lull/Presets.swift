@@ -19,6 +19,19 @@ struct RGB: Equatable {
         RGB(r: r + (other.r - r) * t, g: g + (other.g - g) * t, b: b + (other.b - b) * t)
     }
 
+    /// Turned round the colour wheel by `radians`, in YIQ (keeping its
+    /// brightness), clamped to sRGB.
+    func turned(by radians: Float) -> RGB {
+        let y = 0.299 * r + 0.587 * g + 0.114 * b
+        var i = 0.596 * r - 0.274 * g - 0.322 * b
+        var q = 0.211 * r - 0.523 * g + 0.312 * b
+        let angle = atan2(q, i) + radians, chroma = (i * i + q * q).squareRoot()
+        i = chroma * cos(angle); q = chroma * sin(angle)
+        func clamp(_ v: Float) -> Float { min(max(v, 0), 1) }
+        return RGB(r: clamp(y + 0.956 * i + 0.621 * q), g: clamp(y - 0.272 * i - 0.647 * q),
+                   b: clamp(y - 1.106 * i + 1.703 * q))
+    }
+
     init(_ color: NSColor) {
         let c = color.usingColorSpace(.sRGB) ?? .black
         r = Float(c.redComponent); g = Float(c.greenComponent); b = Float(c.blueComponent)
@@ -73,6 +86,7 @@ enum Presets {
         Preset(id: "lagoon", name: "Lagoon", palette: Palette("#d6b88c", "#25a3cf", "#0d3324")),
         Preset(id: "maple-mayhem", name: "Maple Mayhem", palette: Palette("#e0a252", "#b5441f", "#0b231a")),
         Preset(id: "grainient", name: "Grainient", palette: Palette("#FF9FFC", "#5227FF", "#B497CF")),
+        Preset(id: "red-static", name: "Red Static", palette: Palette("#ee3f9e", "#c4102c", "#0a0306")),
     ]
 
     /// A built-in preset by id; unknown ids get the default.

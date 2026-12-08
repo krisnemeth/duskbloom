@@ -10,6 +10,7 @@ enum Style: String, CaseIterable {
     case softAurora = "soft-aurora"
     case orb
     case blinds
+    case bWall = "b-wall"
 
     var title: String {
         switch self {
@@ -19,6 +20,7 @@ enum Style: String, CaseIterable {
         case .softAurora: return "Soft Aurora"
         case .orb: return "Orb"
         case .blinds: return "Blinds"
+        case .bWall: return "B-Wall"
         }
     }
 
@@ -30,16 +32,20 @@ enum Style: String, CaseIterable {
         case .softAurora: return "fsoft"
         case .orb: return "forb"
         case .blinds: return "fblinds"
+        case .bWall: return "fbwall"
         }
     }
 
-    /// The auroras are soft glow with no fine detail, and their noise is
-    /// costly per pixel, so they render at a lower resolution and the
+    /// The auroras and B-Wall are soft glow with no fine detail, and their
+    /// noise is costly per pixel, so they render at a lower resolution and the
     /// display scales them up. It doesn't show; it saves most of the GPU.
     var maxPixelsPerPoint: CGFloat {
         switch self {
         case .aurora: return 0.75
         case .softAurora: return 0.5
+        // B-Wall's threads are soft glows a point or more wide, so they
+        // hold up too, and its light behind is many layers of noise.
+        case .bWall: return 0.75
         default: return .infinity
         }
     }

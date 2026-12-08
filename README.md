@@ -12,15 +12,17 @@ the same styles and palettes as a GNOME Shell extension. See
   renders at its panel's real resolution, paced by its own display link at
   30 fps, and stops completely when the desktop is covered, the screen is
   locked or asleep, or the screensaver is on.
-- **Six styles:** Grainient (a warped gradient with film grain), Clean (the
-  same without grain), Aurora, Soft Aurora, Orb and Blinds.
-- **Palettes**: seven built in, plus your own, named and saved, with any three colours.
+- **Seven styles:** Grainient (a warped gradient with film grain), Clean (the
+  same without grain), Aurora, Soft Aurora, Orb, Blinds and B-Wall (a wall
+  of glowing threads with light swelling behind it).
+- **Palettes**: eight built in, plus your own, named and saved, with any three colours.
   Every palette works with every style. Switching palettes blends smoothly
   into the new colours.
 - **Multiple displays:** a different pattern on each, the same on each, or
   one pattern flowing across all of them.
 - **Text:** up to three lines in the middle of the screen ("WORK WORK
-  WORK"), in a square or rectangle box, in one of nine fonts.
+  WORK"), in a square or rectangle box, in one of eighteen fonts, six of
+  them monospace, with adjustable letter and line spacing.
 - **Matches the system wallpaper.** Mission Control, the lock screen and the
   login window show macOS's own wallpaper, not Lull's window, so Lull
   sets that wallpaper to a still of each display's current frame and keeps
@@ -62,9 +64,10 @@ resolution each style renders at:
 | Soft Aurora | 1.2 ms | 2.5 ms |
 | Orb | 2.9 ms | 3.7 ms |
 | Blinds | 1.5 ms | 1.8 ms |
+| B-Wall | 1.2 ms | 3.4 ms |
 
-The auroras are soft glow with no fine detail, so they render at a lower
-resolution (0.75 and 0.5 pixels per point) and the display scales them up.
+The auroras and B-Wall are soft glow with no fine detail, so they render at a
+lower resolution (0.75 and 0.5 pixels per point) and the display scales them up.
 
 ## Installation
 
@@ -205,4 +208,6 @@ Blinds by [React Bits](https://reactbits.dev) (MIT + Commons Clause).
 
 Fonts from [Google Fonts](https://fonts.google.com), under the SIL Open Font
 License (licences in `Resources/Fonts`): Bebas Neue, Anton, Archivo Black,
-Instrument Serif, DM Serif Display, Space Mono and Caveat Brush.
+Unbounded, Syne, Bungee, Instrument Serif, DM Serif Display, Fraunces,
+Caveat Brush, JetBrains Mono, Space Mono, IBM Plex Mono, DM Mono, Major Mono
+Display and VT323.
