@@ -94,6 +94,19 @@ export type Release = {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "1.1.0",
+    date: "2026-12-08",
+    title: "Linux, and updates from the menu",
+    intro: "Lull now runs on Linux too, and keeps itself up to date. When there's a new version, it's waiting at the top of Lull's menu.",
+    media: [],
+    items: [
+      "Lull for GNOME: the same six styles and palettes, plus your own, as an extension for GNOME 45 or later (Ubuntu 24.04, Debian 13, Fedora 39 and later)",
+      "Updates on the Mac: choose the new version at the top of the menu to download it, then Restart to Update. Lull swaps itself in the background and opens again",
+      "Updates on Linux: the same, except the last step is Log Out to Update, since GNOME runs new extension code from your next sign-in",
+    ],
+    outro: "Updating from the menu starts with this version, so install it once the usual way: run the install command again on the Mac, or git pull and ./install.sh on Linux.",
+  },
+  {
     version: "1.0.2",
     date: "2026-12-04",
     title: "Speeds you can see",
