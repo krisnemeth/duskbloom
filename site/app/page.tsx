@@ -10,7 +10,7 @@ import Terminal from "./components/Terminal";
 import Navbar from "./components/Navbar";
 import SectionLink from "./components/SectionLink";
 import { DownloadIcon, GitHubIcon } from "./components/icons";
-import { AUTHOR, DOWNLOAD, INSTALL, LINUX_INSTALL, LINUX_REPO, LINUX_REQUIREMENTS, LINUX_UUID, REPO, REQUIREMENTS } from "./content";
+import { AUTHOR, INSTALL, LINUX_INSTALL, LINUX_REPO, LINUX_REQUIREMENTS, LINUX_UUID, REPO, REQUIREMENTS } from "./content";
 
 type Step = { title: string; body: React.ReactNode; copy?: { text: string; label: string } };
 
@@ -122,13 +122,6 @@ export default function Home() {
               <p>
                 Needs {REQUIREMENTS.slice(0, 2).join(" and ")}. Run the command again to update.{" "}
                 <a href={`${REPO}/blob/main/install.sh`} className="text-muted underline underline-offset-4 hover:text-text">Read the script</a>.
-              </p>
-              <p className="mt-3">
-                Rather download it?{" "}
-                <a href={DOWNLOAD} className="text-muted underline underline-offset-4 hover:text-text">Get Lull.dmg</a>,
-                open it and drag Lull into Applications. It isn&apos;t notarised by Apple yet,
-                so the first time macOS will stop it: open System Settings, then Privacy &amp;
-                Security, and click Open Anyway.
               </p>
             </InstallCard>
             <InstallCard label="Linux" title="On Linux, with GNOME" steps={LINUX_STEPS}>

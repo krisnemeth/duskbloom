@@ -9,6 +9,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem!
     private var systemWallpaper: SystemWallpaperSync!
     private var shownPresetID = ""
+    private let updater = Updater()
+    /// The update line while the menu is open, so it can follow a download.
+    private weak var updateItem: UpdateMenuItem?
     private lazy var textWindow = TextSettingsWindowController(
         model: TextSettingsModel(style: settings.textStyle) { [weak self] style in
             self?.settings.textStyle = style
@@ -58,6 +61,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let menu = NSMenu()
         menu.delegate = self
         statusItem.menu = menu
+
+        updater.onChange = { [weak self] in
+            guard let self, let item = updateItem else { return }
+            item.show(updater.state, updater: updater)
+        }
+        updater.start()
     }
 
     /// The palette on screen: a built-in preset's id or a custom one's.
@@ -112,6 +121,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
+
+        // A new version, when there is one, comes first.
+        if let item = updater.menuItem() {
+            updateItem = item
+            menu.addItem(item)
+            menu.addItem(.separator())
+        }
 
         // One row per style; each opens the palettes, so any palette goes
         // with any style.

@@ -38,6 +38,31 @@ if arguments.count >= 3, arguments[1] == "--render-glyph" {
     exit(0)
 }
 
+// `Lull --check-update [as-version]` asks GitHub for the latest release,
+// as the running version (or as-version) would, and if it's newer,
+// downloads and unpacks it into Lull's caches the way the menu does.
+if arguments.count >= 2, arguments[1] == "--check-update" {
+    let current = arguments.count >= 3 ? arguments[2]
+        : Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
+    let done = DispatchSemaphore(value: 0)
+    var latest: Updater.Release?
+    Updater.latest { latest = $0; done.signal() }
+    done.wait()
+    guard let latest, let zip = latest.zip else { print("No release found"); exit(1) }
+    print("Running \(current), latest \(latest.version)")
+    guard Updater.isNewer(latest.version, than: current) else { print("Up to date"); exit(0) }
+    guard let data = try? Data(contentsOf: zip) else { print("Download failed"); exit(1) }
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent("Lull-update.zip")
+    try! data.write(to: file)
+    do {
+        print("Ready: \(try Updater.unpack(file, expecting: latest.version).path)")
+        exit(0)
+    } catch {
+        print("Unpacking or checking failed")
+        exit(1)
+    }
+}
+
 // `Lull --bench [style]` prints the GPU time per frame at common display sizes.
 if arguments.count >= 2, arguments[1] == "--bench" {
     let engine = try! Engine()

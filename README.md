@@ -28,6 +28,8 @@ the same styles and palettes as a GNOME Shell extension. See
 - **Save Still as PNG** saves the wallpaper, text included, at the
   display's full native resolution.
 - Speed, frame rate, resolution, pause on battery, open at login.
+- **Updates itself.** When there's a new release, it's at the top of the
+  menu. Choose it to download, then *Restart to Update*.
 
 Requires a Mac with Apple silicon (M1 or later) and macOS 14 Sonoma or later,
 or Linux with GNOME 45 or later.
@@ -137,6 +139,7 @@ Lull --bench [style]                  # GPU time per frame at common display siz
 Lull --render-glyph out.png           # the menu bar glyph at 8×, on light and dark
 Lull --video out.mp4 palette [seconds [style]]
                                       # a looping video, for the website
+Lull --check-update [as-version]      # check for, download and unpack a newer release
 LULL_DEBUG=1 Lull                    # log each display's real frame rate
 ```
 
