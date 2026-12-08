@@ -8,8 +8,7 @@ import Overview from "./components/Overview";
 import Showcase from "./components/Showcase";
 import Terminal from "./components/Terminal";
 import Navbar from "./components/Navbar";
-import SectionLink from "./components/SectionLink";
-import { DownloadIcon, GitHubIcon } from "./components/icons";
+import { GitHubIcon } from "./components/icons";
 import { AUTHOR, INSTALL, LINUX_INSTALL, LINUX_REPO, LINUX_REQUIREMENTS, LINUX_UUID, REPO, REQUIREMENTS } from "./content";
 
 type Step = { title: string; body: React.ReactNode; copy?: { text: string; label: string } };
@@ -85,18 +84,12 @@ export default function Home() {
           A quiet moment, <em className="whitespace-nowrap italic">on loop.</em>
         </h1>
         <p className="mx-auto mt-5 max-w-[36rem] text-[1.0625rem] leading-relaxed text-muted">
-          A tiny native animated wallpaper app in your menu bar, it runs on
-          Metal and rests the moment you can&apos;t see it.
+          A light, animated wallpaper app that rests when you can&apos;t see
+          it. Built natively for Mac and Linux.
         </p>
         <div className="mt-8">
           <CopyCommand />
-          <p className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm text-faint">
-            <span>Paste it into Terminal on a Mac, or</span>
-            <SectionLink id="installation" className="flex items-center gap-1.5 rounded-full border border-line bg-panel px-3.5 py-1.5 font-medium text-text transition-colors hover:border-faint">
-              <DownloadIcon className="size-3.5" /> Download for Mac or Linux
-            </SectionLink>
-          </p>
-          <a href={REPO} className="mx-auto mt-4 flex w-fit items-center gap-1.5 text-sm text-muted hover:text-text">
+          <a href={REPO} target="_blank" rel="noopener noreferrer" className="mx-auto mt-4 flex w-fit items-center gap-1.5 text-sm text-muted hover:text-text">
             <GitHubIcon className="h-3.5 w-3.5" /> View on GitHub
           </a>
         </div>
@@ -121,13 +114,13 @@ export default function Home() {
             <InstallCard label="Mac" title="On a Mac" steps={MAC_STEPS}>
               <p>
                 Needs {REQUIREMENTS.slice(0, 2).join(" and ")}. Run the command again to update.{" "}
-                <a href={`${REPO}/blob/main/install.sh`} className="text-muted underline underline-offset-4 hover:text-text">Read the script</a>.
+                <a href={`${REPO}/blob/main/install.sh`} target="_blank" rel="noopener noreferrer" className="text-muted underline underline-offset-4 hover:text-text">Read the script</a>.
               </p>
             </InstallCard>
             <InstallCard label="Linux" title="On Linux, with GNOME" steps={LINUX_STEPS}>
               <p>
                 Needs {LINUX_REQUIREMENTS[0]}: {LINUX_REQUIREMENTS[1]}.{" "}
-                <a href={LINUX_REPO} className="text-muted underline underline-offset-4 hover:text-text">View it on GitHub</a>.
+                <a href={LINUX_REPO} target="_blank" rel="noopener noreferrer" className="text-muted underline underline-offset-4 hover:text-text">View it on GitHub</a>.
               </p>
             </InstallCard>
           </div>
@@ -179,7 +172,7 @@ export default function Home() {
                 </p>
               </div>
               <div className="mt-auto flex flex-wrap gap-3 pt-8">
-                <a href={AUTHOR.github} className="flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-paper transition-transform active:scale-[0.97]">
+                <a href={AUTHOR.github} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-paper transition-transform active:scale-[0.97]">
                   <GitHubIcon className="h-4 w-4" /> GitHub
                 </a>
                 {AUTHOR.portfolio ? (

@@ -244,7 +244,7 @@ export default function Navbar() {
               <Link
                 href="/#installation"
                 onClick={(e) => onSectionClick(e, "installation")}
-                className="hidden h-9 items-center gap-2 rounded-full bg-text px-4 text-sm font-medium text-paper transition-opacity hover:opacity-90 md:inline-flex"
+                className="hidden h-8 items-center gap-1.5 rounded-full bg-text px-3.5 text-sm font-medium text-paper transition-opacity hover:opacity-90 md:inline-flex"
               >
                 <DownloadIcon className="size-4" />
                 Download
@@ -289,7 +289,7 @@ export default function Navbar() {
               </Link>
             </nav>
             <div className="flex items-center gap-2 p-2">
-              <Link href="/#installation" onClick={(e) => onSectionClick(e, "installation")} className="inline-flex h-9 items-center gap-2 rounded-full bg-text px-4 text-sm font-medium text-paper">
+              <Link href="/#installation" onClick={(e) => onSectionClick(e, "installation")} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-text px-3.5 text-sm font-medium text-paper">
                 <DownloadIcon className="size-4" /> Download
               </Link>
               {themeButton}

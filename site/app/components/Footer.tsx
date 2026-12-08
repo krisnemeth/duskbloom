@@ -22,7 +22,7 @@ export default function Footer() {
           <span aria-hidden>·</span>
           <span>
             © <Year /> · Built by{" "}
-            <a href={AUTHOR.github} className="text-muted hover:text-text">{AUTHOR.name}</a>
+            <a href={AUTHOR.github} target="_blank" rel="noopener noreferrer" className="text-muted hover:text-text">{AUTHOR.name}</a>
           </span>
         </p>
       </div>

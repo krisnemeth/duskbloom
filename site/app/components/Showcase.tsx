@@ -8,51 +8,13 @@ import { PRESETS, STYLES } from "../content";
 
 // The showcase: a MacBook sitting on the page, playing the app's own render
 // of each style, each in one of the palettes. The laptop starts tipped back
-// and settles flat as it scrolls into view. Then it pins 24px under the
-// navbar and, as the page keeps scrolling, steps through every style before
-// letting go. The buttons below switch styles too; the new video fades in
-// once it's actually playing.
-
-/** Where the stage pins: the navbar (61px) plus the 24px gap. */
-const PIN_TOP = 85;
-/** Scroll given to each style while pinned, in viewport heights. */
-const STEP_VH = 40;
+// and settles flat as it scrolls into view. The buttons below switch
+// styles; the new video fades in once it's actually playing.
 export default function Showcase() {
   const [active, setActive] = useState(0); // the style asked for
   const [shown, setShown] = useState(0); // the style whose video is visible
   const videos = useRef<(HTMLVideoElement | null)[]>([]);
   const stage = useRef<HTMLDivElement>(null);
-  const track = useRef<HTMLElement>(null);
-  const scrollStep = useRef(-1);
-
-  // While pinned, the scroll picks the style: the track's extra height is
-  // split evenly between them. Only a change of step switches, so a click
-  // on a button holds until the scroll moves on to another style.
-  useEffect(() => {
-    const el = track.current;
-    const pinned = stage.current;
-    if (!el || !pinned) return;
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const travel = el.offsetHeight - pinned.offsetHeight;
-      const p = (PIN_TOP - el.getBoundingClientRect().top) / travel;
-      if (p < 0 || p > 1) return;
-      const step = Math.min(STYLES.length - 1, Math.floor(p * STYLES.length));
-      if (step !== scrollStep.current) {
-        scrollStep.current = step;
-        setActive(step);
-      }
-    };
-    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      cancelAnimationFrame(raf);
-    };
-  }, []);
 
   // Scroll-driven tilt, written straight to a CSS variable (no re-renders).
   useEffect(() => {
@@ -103,15 +65,15 @@ export default function Showcase() {
   }, [shown]);
 
   return (
-    <section ref={track} id="showcase" aria-label="Showcase: Lull's styles on a MacBook" className="relative scroll-mt-24 px-4 pt-8 sm:px-6">
-      {/* Where the nav lands: the moment the stage pins. */}
+    <section id="showcase" aria-label="Showcase: Lull's styles on a MacBook" className="relative scroll-mt-24 px-4 pt-8 sm:px-6">
+      {/* Where the nav lands */}
       <div data-section-start aria-hidden />
       <div
         ref={stage}
-        className="sticky mx-auto [--p:0]"
+        className="mx-auto [--p:0]"
         // Narrow enough on short screens that the laptop, the buttons and
-        // the line under them all fit below the navbar while pinned.
-        style={{ top: PIN_TOP, maxWidth: "min(68rem, calc((100dvh - 250px) * 1.62))" }}
+        // the line under them all fit below the navbar.
+        style={{ maxWidth: "min(68rem, calc((100dvh - 250px) * 1.62))" }}
       >
         <div className="relative [perspective:2200px]">
           <div
@@ -176,8 +138,6 @@ export default function Showcase() {
           {STYLES[active].blurb} Shown in {PRESETS.find((p) => p.id === STYLES[active].preset)!.name}; every palette fits every style.
         </p>
       </div>
-      {/* The scroll the styles step through while the stage is pinned */}
-      <div aria-hidden style={{ height: `${STYLES.length * STEP_VH}vh` }} />
     </section>
   );
 }
