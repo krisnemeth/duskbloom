@@ -140,8 +140,8 @@ final class WallpaperView: NSView {
         if Self.debug { countFrame() }
     }
 
-    // `LULL_DEBUG=1` logs each display's real frame rate.
-    private static let debug = ProcessInfo.processInfo.environment["LULL_DEBUG"] != nil
+    // `DUSKBLOOM_DEBUG=1` logs each display's real frame rate.
+    private static let debug = ProcessInfo.processInfo.environment["DUSKBLOOM_DEBUG"] != nil
     private var frames = 0
     private var countStart = CACurrentMediaTime()
 

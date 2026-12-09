@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the DMG window's background: a soft Lull gradient, the instruction
+"""Draws the DMG window's background: a soft Duskbloom gradient, the instruction
 and an arrow from the app to Applications. Writes Packaging/DMGBackground.tiff
 (1x and 2x in one file). Run it only to change the design; the result is
 committed, so building a DMG needs nothing but macOS's own tools.
@@ -47,8 +47,8 @@ def draw(scale):
     serif = ImageFont.truetype(os.path.join(ROOT, "Resources/Fonts/InstrumentSerif-Regular.ttf"), 34 * k)
     italic = ImageFont.truetype(os.path.join(ROOT, "Resources/Fonts/InstrumentSerif-Italic.ttf"), 34 * k)
 
-    # "Drag Lull into Applications", with Lull in italic like the wordmark.
-    parts = [("Drag ", serif), ("Lull", italic), (" into Applications", serif)]
+    # "Drag Duskbloom into Applications", with Duskbloom in italic like the wordmark.
+    parts = [("Drag ", serif), ("Duskbloom", italic), (" into Applications", serif)]
     widths = [d.textlength(t, font=f) for t, f in parts]
     cx = (w * ss - sum(widths)) / 2
     for (t, f), tw in zip(parts, widths):

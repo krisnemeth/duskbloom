@@ -153,7 +153,7 @@ final class Settings {
     }
 
     /// Keep macOS's own wallpaper (Mission Control, lock screen, login
-    /// window) set to a still of Lull's.
+    /// window) set to a still of Duskbloom's.
     var matchSystemWallpaper: Bool {
         get { defaults.bool(forKey: Key.matchSystemWallpaper) }
         set { defaults.set(newValue, forKey: Key.matchSystemWallpaper) }

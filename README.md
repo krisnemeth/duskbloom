@@ -1,10 +1,10 @@
-# Lull
+# Duskbloom
 
-Animated gradient wallpapers for macOS. Lull is a lightweight menu-bar app
+Animated gradient wallpapers for macOS. Duskbloom (called Lull until 1.3.0) is a lightweight menu-bar app
 that draws a slowly shifting gradient behind your desktop icons, on every
 display and every Space.
 
-There's also a Linux version, [Lull for GNOME](https://github.com/krisnemeth/lull-gnome):
+There's also a Linux version, [Duskbloom for GNOME](https://github.com/krisnemeth/duskbloom-gnome):
 the same styles and palettes as a GNOME Shell extension. See
 [On Linux](#on-linux) below.
 
@@ -24,7 +24,7 @@ the same styles and palettes as a GNOME Shell extension. See
   WORK"), in a square or rectangle box, in one of eighteen fonts, six of
   them monospace, with adjustable letter and line spacing.
 - **Matches the system wallpaper.** Mission Control, the lock screen and the
-  login window show macOS's own wallpaper, not Lull's window, so Lull
+  login window show macOS's own wallpaper, not Duskbloom's window, so Duskbloom
   sets that wallpaper to a still of each display's current frame and keeps
   it up to date. Turning off *Match System Wallpaper* puts your own back.
 - **Save Still as PNG** saves the wallpaper, text included, at the
@@ -48,9 +48,9 @@ and a 2560 × 1440 monitor, both sharp:
 | 60 fps | 9.0% | +23% |
 | Paused or covered | 0% | 0% |
 
-GPU utilisation is over a 6% baseline with Lull not running. Most of the
+GPU utilisation is over a 6% baseline with Duskbloom not running. Most of the
 cost isn't the shader (about 1.6 ms of GPU time per 1440p frame; run
-`Lull --bench`) but macOS recompositing everything above the desktop
+`Duskbloom --bench`) but macOS recompositing everything above the desktop
 whenever the wallpaper changes. Every live wallpaper pays that, so frame
 rate matters far more than resolution.
 
@@ -76,78 +76,78 @@ lower resolution (0.75 and 0.5 pixels per point) and the display scales them up.
 Open **Terminal** and paste:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/krisnemeth/lull/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/krisnemeth/duskbloom/main/install.sh | bash
 ```
 
-That downloads the latest release, puts Lull in your Applications folder
+That downloads the latest release, puts Duskbloom in your Applications folder
 and opens it. Look for the drop icon in your menu bar. Run the same command
 again to update.
 
 The script ([`install.sh`](install.sh)) is short; read it first if you like.
-Lull isn't notarised by Apple yet, and installing from the terminal avoids
+Duskbloom isn't notarised by Apple yet, and installing from the terminal avoids
 the "can't be opened" warning a downloaded copy would get.
 
-**Or download it:** get [`Lull.dmg`](https://github.com/krisnemeth/lull/releases/latest/download/Lull.dmg),
-open it and drag Lull into Applications. The first time, macOS will stop it:
+**Or download it:** get [`Duskbloom.dmg`](https://github.com/krisnemeth/duskbloom/releases/latest/download/Duskbloom.dmg),
+open it and drag Duskbloom into Applications. The first time, macOS will stop it:
 open System Settings, then Privacy & Security, and click Open Anyway.
 
 **From source** (needs Xcode or the Command Line Tools):
 
 ```sh
-git clone https://github.com/krisnemeth/lull.git && cd lull
-make install   # build dist/Lull.app and copy it to /Applications
-make dmg       # or build dist/Lull.dmg, the drag-to-Applications installer
+git clone https://github.com/krisnemeth/duskbloom.git && cd duskbloom
+make install   # build dist/Duskbloom.app and copy it to /Applications
+make dmg       # or build dist/Duskbloom.dmg, the drag-to-Applications installer
 make run       # or just build and run, for development
 ```
 
 ### On Linux
 
-Lull for GNOME needs GNOME 45 or later: Ubuntu 24.04, Debian 13, Fedora 39
+Duskbloom for GNOME needs GNOME 45 or later: Ubuntu 24.04, Debian 13, Fedora 39
 or later. It works on Wayland and X11. Open a terminal and paste:
 
 ```sh
-git clone https://github.com/krisnemeth/lull-gnome.git && cd lull-gnome && ./install.sh
+git clone https://github.com/krisnemeth/duskbloom-gnome.git && cd duskbloom-gnome && ./install.sh
 ```
 
 GNOME only picks up a new extension when you sign in, so log out and back
 in, then turn it on:
 
 ```sh
-gnome-extensions enable lull@krisnemeth.github.io
+gnome-extensions enable duskbloom@krisnemeth.github.io
 ```
 
-Lull's icon appears in the top bar. To update, run `git pull && ./install.sh`
-in the `lull-gnome` folder. To remove it, run
-`gnome-extensions uninstall lull@krisnemeth.github.io`.
+Duskbloom's icon appears in the top bar. To update, run `git pull && ./install.sh`
+in the `duskbloom-gnome` folder. To remove it, run
+`gnome-extensions uninstall duskbloom@krisnemeth.github.io`.
 
 ## Uninstall
 
 On a Mac:
 
-1. In Lull's menu, turn off **Match System Wallpaper** to get your own
+1. In Duskbloom's menu, turn off **Match System Wallpaper** to get your own
    wallpaper back.
-2. Quit Lull, then remove it and its files:
+2. Quit Duskbloom, then remove it and its files:
 
 ```sh
-rm -rf /Applications/Lull.app ~/Applications/Lull.app "$HOME/Library/Application Support/Lull"
-defaults delete com.krisnemeth.lull
+rm -rf /Applications/Duskbloom.app ~/Applications/Duskbloom.app "$HOME/Library/Application Support/Duskbloom"
+defaults delete com.krisnemeth.duskbloom
 ```
 
 ## Command line
 
 ```sh
-Lull --still out.png [width height [style [palette]]]
+Duskbloom --still out.png [width height [style [palette]]]
                                       # save the current wallpaper and text (default 2560 × 1440)
-Lull --bench [style]                  # GPU time per frame at common display sizes
-Lull --render-glyph out.png           # the menu bar glyph at 8×, on light and dark
-Lull --video out.mp4 palette [seconds [style]]
+Duskbloom --bench [style]             # GPU time per frame at common display sizes
+Duskbloom --render-glyph out.png      # the menu bar glyph at 8×, on light and dark
+Duskbloom --video out.mp4 palette [seconds [style]]
                                       # a looping video, for the website
-Lull --check-update [as-version]      # check for, download and unpack a newer release
-LULL_DEBUG=1 Lull                    # log each display's real frame rate
+Duskbloom --check-update [as-version] # check for, download and unpack a newer release
+DUSKBLOOM_DEBUG=1 Duskbloom           # log each display's real frame rate
 ```
 
-Run from `.build`, the binary keeps its settings under the `Lull`
-defaults domain; the installed app uses `com.krisnemeth.lull`.
+Run from `.build`, the binary keeps its settings under the `Duskbloom`
+defaults domain; the installed app uses `com.krisnemeth.duskbloom`.
 
 ## How it works
 
@@ -182,24 +182,32 @@ hashes are replaced with integer (PCG) hashes, which are exact and cheaper.
 | `AppDelegate.swift` | The menu bar menu |
 | `SystemWallpaper.swift` | Keeps the macOS wallpaper set to a matching still |
 | `Snapshot.swift` | Off-screen rendering for PNG stills, the app icon and the benchmark |
+| `Updater.swift` | Updates from GitHub releases, from the menu |
+| `Migration.swift` | Moves Lull, as Duskbloom was called, to Duskbloom |
 
 ## Releasing
 
 ```sh
-echo 1.2.0 > VERSION
-make zip dmg   # → dist/Lull.zip and dist/Lull.dmg
-gh release create v1.2.0 dist/Lull.zip dist/Lull.dmg --title "Lull 1.2.0"
+echo 1.3.0 > VERSION
+make zip dmg   # → dist/Duskbloom.zip, dist/Lull.zip and dist/Duskbloom.dmg
+gh release create v1.3.0 dist/Duskbloom.zip dist/Lull.zip dist/Duskbloom.dmg --title "Duskbloom 1.3.0"
 ```
 
-Lull's menu offers the release to everyone within six hours. Then add it
+`Lull.zip` is the bridge for anyone still on Lull: Lull's updater only
+installs a `Lull.app`, so the bridge is Duskbloom labelled as Lull, with
+`Duskbloom.app` inside. Opened, it installs Duskbloom beside itself and removes
+itself, and Duskbloom takes Lull's settings (`Migration.swift`). Attach it to
+every release for a while.
+
+Duskbloom's menu offers the release to everyone within six hours. Then add it
 to the website's changelog (`CHANGELOG` in `app/content.ts` in
-[lull-site](https://github.com/krisnemeth/lull-site)). A new style also
+[duskbloom-site](https://github.com/krisnemeth/duskbloom-site)). A new style also
 goes in the site's showcase: see that repo's README.
 
 ## Website
 
-The website is its own repo, [krisnemeth/lull-site](https://github.com/krisnemeth/lull-site).
-Its showcase videos are rendered by this app (`Lull --video`).
+The website is its own repo, [krisnemeth/duskbloom-site](https://github.com/krisnemeth/duskbloom-site).
+Its showcase videos are rendered by this app (`Duskbloom --video`).
 
 ## Credits
 

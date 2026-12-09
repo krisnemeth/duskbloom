@@ -2,9 +2,9 @@
 import PackageDescription
 
 let package = Package(
-    name: "Lull",
+    name: "Duskbloom",
     platforms: [.macOS(.v14)],
     targets: [
-        .executableTarget(name: "Lull", path: "Sources/Lull")
+        .executableTarget(name: "Duskbloom", path: "Sources/Duskbloom")
     ]
 )

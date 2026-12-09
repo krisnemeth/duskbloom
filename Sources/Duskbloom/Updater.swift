@@ -1,9 +1,9 @@
 import AppKit
 
-/// Keeps Lull up to date from its GitHub releases. It looks for a newer
-/// release when Lull opens and every few hours after; the menu then offers
-/// it. Choosing it downloads the release's Lull.zip and checks it, then
-/// "Restart to Update" quits Lull, swaps the new app into place and opens
+/// Keeps Duskbloom up to date from its GitHub releases. It looks for a newer
+/// release when Duskbloom opens and every few hours after; the menu then offers
+/// it. Choosing it downloads the release's Duskbloom.zip and checks it, then
+/// "Restart to Update" quits Duskbloom, swaps the new app into place and opens
 /// it again, without bringing anything to the front.
 final class Updater {
     enum State: Equatable {
@@ -14,8 +14,8 @@ final class Updater {
         case ready(version: String, app: URL)
     }
 
-    static let releasesAPI = URL(string: "https://api.github.com/repos/krisnemeth/lull/releases/latest")!
-    static let releasesPage = URL(string: "https://github.com/krisnemeth/lull/releases/latest")!
+    static let releasesAPI = URL(string: "https://api.github.com/repos/krisnemeth/duskbloom/releases/latest")!
+    static let releasesPage = URL(string: "https://github.com/krisnemeth/duskbloom/releases/latest")!
 
     private(set) var state: State = .idle {
         didSet { if state != oldValue { onChange?() } }
@@ -51,7 +51,7 @@ final class Updater {
         let assets: [Asset]
 
         var version: String { tag_name.hasPrefix("v") ? String(tag_name.dropFirst()) : tag_name }
-        var zip: URL? { assets.first { $0.name == "Lull.zip" }?.browser_download_url }
+        var zip: URL? { assets.first { $0.name == "Duskbloom.zip" }?.browser_download_url }
     }
 
     func check() {
@@ -104,7 +104,7 @@ final class Updater {
         case .available(let v, let z), .failed(let v, let z): (version, zip) = (v, z)
         default: return
         }
-        // Lull can only replace itself where the user can write; otherwise
+        // Duskbloom can only replace itself where the user can write; otherwise
         // the release page has the download.
         guard FileManager.default.isWritableFile(atPath: Bundle.main.bundleURL.deletingLastPathComponent().path) else {
             NSWorkspace.shared.open(Self.releasesPage)
@@ -136,20 +136,20 @@ final class Updater {
 
     struct UpdateError: Error {}
 
-    /// Unzips the release into Lull's caches and checks it's Lull, the
+    /// Unzips the release into Duskbloom's caches and checks it's Duskbloom, the
     /// version it should be, and intact.
     static func unpack(_ zip: URL, expecting version: String) throws -> URL {
         let fm = FileManager.default
         let folder = fm.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("com.krisnemeth.lull/Update", isDirectory: true)
+            .appendingPathComponent("com.krisnemeth.duskbloom/Update", isDirectory: true)
         try? fm.removeItem(at: folder)
         try fm.createDirectory(at: folder, withIntermediateDirectories: true)
         guard run("/usr/bin/ditto", "-x", "-k", zip.path, folder.path) else { throw UpdateError() }
 
-        let app = folder.appendingPathComponent("Lull.app")
+        let app = folder.appendingPathComponent("Duskbloom.app")
         let plist = app.appendingPathComponent("Contents/Info.plist")
         guard let info = NSDictionary(contentsOf: plist),
-              info["CFBundleIdentifier"] as? String == "com.krisnemeth.lull",
+              info["CFBundleIdentifier"] as? String == "com.krisnemeth.duskbloom",
               info["CFBundleShortVersionString"] as? String == version,
               run("/usr/bin/codesign", "--verify", "--deep", "--strict", app.path)
         else { throw UpdateError() }
@@ -170,7 +170,7 @@ final class Updater {
 
     // MARK: Restarting
 
-    /// Copies the new app next to this one, then, once Lull has quit,
+    /// Copies the new app next to this one, then, once Duskbloom has quit,
     /// swaps them and opens the new one in the background. If the swap
     /// fails, the old app goes back and opens instead.
     static let swapScript = """
@@ -194,7 +194,7 @@ final class Updater {
         guard case .ready(_, let app) = state else { return }
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/bin/sh")
-        process.arguments = ["-c", Self.swapScript, "lull-update",
+        process.arguments = ["-c", Self.swapScript, "duskbloom-update",
                              String(ProcessInfo.processInfo.processIdentifier),
                              app.path, Bundle.main.bundleURL.path]
         guard (try? process.run()) != nil else {
@@ -237,7 +237,7 @@ final class UpdateMenuItem: NSMenuItem {
         case .idle:
             return false
         case .available(let version, _):
-            title = "Update to Lull \(version)"
+            title = "Update to Duskbloom \(version)"
             handler = { [weak updater] in updater?.download() }
         case .downloading(_, _, let percent):
             title = "Downloading Update… \(percent)%"

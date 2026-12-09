@@ -210,9 +210,9 @@ enum Snapshot {
                        provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent)
     }
 
-    /// GPU time per frame at common display sizes, for `Lull --bench`.
+    /// GPU time per frame at common display sizes, for `Duskbloom --bench`.
     static func benchmark(engine: Engine) {
-        // Panel size, and its pixels per point as Lull renders it when sharp
+        // Panel size, and its pixels per point as Duskbloom renders it when sharp
         let displays: [(Int, Int, CGFloat, String)] = [
             (2560, 1600, 1.78, "MacBook Retina, native"), (1440, 900, 1, "MacBook Retina, 1 px/pt"),
             (2560, 1440, 1, "1440p"), (3440, 1440, 1, "3440×1440 ultrawide"), (5120, 2880, 2, "5K")]

@@ -123,7 +123,7 @@ struct TextStyle: Codable, Equatable {
     }
 }
 
-/// Reads what an older Lull saved too: anything missing keeps its default.
+/// Reads what an older Duskbloom saved too: anything missing keeps its default.
 extension TextStyle {
     init(from decoder: Decoder) throws {
         self.init()

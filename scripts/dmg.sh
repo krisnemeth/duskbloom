@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Builds dist/Lull.dmg: the usual Mac installer window, with Lull on the
+# Builds dist/Duskbloom.dmg: the usual Mac installer window, with Duskbloom on the
 # left, Applications on the right and the background saying to drag one
 # onto the other. Uses only macOS's own tools; Finder lays out the window,
 # so the first run may ask to let Terminal control Finder.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-APP=dist/Lull.app
-DMG=dist/Lull.dmg
-VOLUME=Lull
+APP=dist/Duskbloom.app
+DMG=dist/Duskbloom.dmg
+VOLUME=Duskbloom
 # Window content size and icon centres: these match dmg-background.py.
 WIDTH=660 HEIGHT=420 APP_X=180 APPS_X=480 ICON_Y=235
 
@@ -25,8 +25,8 @@ trap cleanup EXIT
 echo "→ Staging"
 stage="$tmp/stage"
 mkdir -p "$stage/.background"
-ditto "$APP" "$stage/Lull.app"
-SetFile -a E "$stage/Lull.app"  # label it "Lull", not "Lull.app"
+ditto "$APP" "$stage/Duskbloom.app"
+SetFile -a E "$stage/Duskbloom.app"  # label it "Duskbloom", not "Duskbloom.app"
 ln -s /Applications "$stage/Applications"
 cp Packaging/DMGBackground.tiff "$stage/.background/background.tiff"
 cp Packaging/AppIcon.icns "$stage/.VolumeIcon.icns"
@@ -51,7 +51,7 @@ tell application "Finder"
     set icon size of opts to 128
     set text size of opts to 13
     set background picture of opts to file ".background:background.tiff"
-    set position of item "Lull.app" of container window to {$APP_X, $ICON_Y}
+    set position of item "Duskbloom.app" of container window to {$APP_X, $ICON_Y}
     set position of item "Applications" of container window to {$APPS_X, $ICON_Y}
     update without registering applications
     delay 1

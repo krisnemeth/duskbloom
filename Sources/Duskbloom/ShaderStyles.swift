@@ -379,7 +379,7 @@ extension Shader {
     // of colour drift behind it and light the threads they pass; now and
     // then a band of red light swells up across the middle. At the top and
     // bottom it fades out of view into a drifting haze.
-    // Original to Lull.
+    // Original to Duskbloom.
 
     constant float BWALL_PITCH = 9.0;     // points between threads, on average
 

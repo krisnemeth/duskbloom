@@ -2,7 +2,7 @@ import AppKit
 
 let arguments = CommandLine.arguments
 
-// `Lull --render-icon <out.png>` writes the 1024 px app icon and exits;
+// `Duskbloom --render-icon <out.png>` writes the 1024 px app icon and exits;
 // the build script uses it to make AppIcon.icns.
 if arguments.count >= 3, arguments[1] == "--render-icon" {
     do {
@@ -15,7 +15,7 @@ if arguments.count >= 3, arguments[1] == "--render-icon" {
     }
 }
 
-// `Lull --render-glyph <out.png>` writes the menu bar glyph at 8×, on
+// `Duskbloom --render-glyph <out.png>` writes the menu bar glyph at 8×, on
 // light and dark menu bars, for checking it.
 if arguments.count >= 3, arguments[1] == "--render-glyph" {
     let glyph = AppDelegate.menuBarIcon()
@@ -38,9 +38,9 @@ if arguments.count >= 3, arguments[1] == "--render-glyph" {
     exit(0)
 }
 
-// `Lull --check-update [as-version]` asks GitHub for the latest release,
+// `Duskbloom --check-update [as-version]` asks GitHub for the latest release,
 // as the running version (or as-version) would, and if it's newer,
-// downloads and unpacks it into Lull's caches the way the menu does.
+// downloads and unpacks it into Duskbloom's caches the way the menu does.
 if arguments.count >= 2, arguments[1] == "--check-update" {
     let current = arguments.count >= 3 ? arguments[2]
         : Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
@@ -52,7 +52,7 @@ if arguments.count >= 2, arguments[1] == "--check-update" {
     print("Running \(current), latest \(latest.version)")
     guard Updater.isNewer(latest.version, than: current) else { print("Up to date"); exit(0) }
     guard let data = try? Data(contentsOf: zip) else { print("Download failed"); exit(1) }
-    let file = FileManager.default.temporaryDirectory.appendingPathComponent("Lull-update.zip")
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent("Duskbloom-update.zip")
     try! data.write(to: file)
     do {
         print("Ready: \(try Updater.unpack(file, expecting: latest.version).path)")
@@ -63,7 +63,7 @@ if arguments.count >= 2, arguments[1] == "--check-update" {
     }
 }
 
-// `Lull --bench [style]` prints the GPU time per frame at common display sizes.
+// `Duskbloom --bench [style]` prints the GPU time per frame at common display sizes.
 if arguments.count >= 2, arguments[1] == "--bench" {
     let engine = try! Engine()
     engine.style = arguments.count >= 3 ? Style(rawValue: arguments[2]) ?? .grainient : .grainient
@@ -71,7 +71,7 @@ if arguments.count >= 2, arguments[1] == "--bench" {
     exit(0)
 }
 
-// `Lull --still <out.png> [width height [style [preset]]]` saves the
+// `Duskbloom --still <out.png> [width height [style [preset]]]` saves the
 // wallpaper as it's set up now (preset and text), at 2560 × 1440 unless a
 // size is given, or with another style or preset.
 if arguments.count >= 3, arguments[1] == "--still" {
@@ -91,7 +91,7 @@ if arguments.count >= 3, arguments[1] == "--still" {
     exit(0)
 }
 
-// `Lull --video <out.mp4> <preset-id> [seconds [style [width height]]]`
+// `Duskbloom --video <out.mp4> <preset-id> [seconds [style [width height]]]`
 // renders a looping video of a preset (and a poster .jpg beside it), for
 // the website.
 if arguments.count >= 4, arguments[1] == "--video" {
@@ -112,6 +112,10 @@ if arguments.count >= 4, arguments[1] == "--video" {
         exit(1)
     }
 }
+
+// Duskbloom was called Lull: see Migration.swift.
+Migration.runBridgeIfNeeded()
+Migration.adoptLull()
 
 let app = NSApplication.shared
 let delegate = AppDelegate()

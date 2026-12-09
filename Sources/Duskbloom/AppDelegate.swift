@@ -41,7 +41,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             engine = try Engine()
         } catch {
             let alert = NSAlert()
-            alert.messageText = "Lull can't start"
+            alert.messageText = "Duskbloom can't start"
             alert.informativeText = error.localizedDescription
             alert.runModal()
             NSApp.terminate(nil)
@@ -113,7 +113,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             return true
         }
         image.isTemplate = true
-        image.accessibilityDescription = "Lull"
+        image.accessibilityDescription = "Duskbloom"
         return image
     }
 
@@ -189,7 +189,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 systemWallpaper.restoreOriginals()
             }
         }
-        match.toolTip = "Sets the wallpaper in System Settings to a still of Lull's, so Mission Control, the lock screen and the login window match. Turn off to put your own wallpaper back."
+        match.toolTip = "Sets the wallpaper in System Settings to a still of Duskbloom's, so Mission Control, the lock screen and the login window match. Turn off to put your own wallpaper back."
         menu.addItem(match)
         menu.addItem(ClosureMenuItem("Pause on Battery Power", state: settings.pauseOnBattery) { [weak self] in
             guard let self else { return }
@@ -202,7 +202,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         menu.addItem(.separator())
         menu.addItem(ClosureMenuItem("Save Still as PNG…") { [weak self] in self?.saveStill() })
-        menu.addItem(ClosureMenuItem("About Lull") {
+        menu.addItem(ClosureMenuItem("About Duskbloom") {
             NSApp.activate(ignoringOtherApps: true)
             NSApp.orderFrontStandardAboutPanel(options: [
                 .credits: NSAttributedString(
@@ -210,7 +210,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                     attributes: [.font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor.secondaryLabelColor]),
             ])
         })
-        menu.addItem(ClosureMenuItem("Quit Lull", key: "q") { NSApp.terminate(nil) })
+        menu.addItem(ClosureMenuItem("Quit Duskbloom", key: "q") { NSApp.terminate(nil) })
     }
 
     private func header(_ title: String) -> NSMenuItem {
@@ -344,7 +344,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         } catch {
             let alert = NSAlert()
             alert.messageText = "Couldn't change Open at Login"
-            alert.informativeText = "\(error.localizedDescription)\n\nLull needs to be in your Applications folder for this to work."
+            alert.informativeText = "\(error.localizedDescription)\n\nDuskbloom needs to be in your Applications folder for this to work."
             NSApp.activate(ignoringOtherApps: true)
             alert.runModal()
         }
@@ -361,7 +361,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.png]
-        panel.nameFieldStringValue = "Lull – \(settings.style.title), \(settings.paletteName).png"
+        panel.nameFieldStringValue = "Duskbloom – \(settings.style.title), \(settings.paletteName).png"
         NSApp.activate(ignoringOtherApps: true)
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
