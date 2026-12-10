@@ -17,6 +17,8 @@
 //   one display or the whole desktop, so a gradient can span displays.
 // - Grain is per rendered pixel, from the pixel's position.
 // - Light mode and the grain animation are left out: presets don't use them.
+// - Duskbloom's own additions: a slower noise warp over the sine warp, so
+//   the bands curl, and a soft fall to the dark colour at the edges.
 
 enum Shader {
     static let source = """
@@ -99,6 +101,15 @@ enum Shader {
         float amplitude = U.warpAmplitude / ws;
         tuv.x += sin(tuv.y * U.warpFrequency + U.warpPhase) / amplitude;
         tuv.y += sin(tuv.x * (U.warpFrequency * 1.5) + U.warpPhase) / (amplitude * 0.5);
+        // Duskbloom's own: a slower noise warp on top, so the bands curl
+        // rather than only sway. Whole-number offsets on the time axis keep
+        // the noise periodic, so it wraps without a seam.
+        // One lookup steers both how far and which way.
+        float n = noise(float2(U.noiseTime + 37.0, tuv.x * 1.9 - tuv.y * 1.3));
+        // warpPhase wraps at 2π, so the turn has no seam either.
+        float wayX;
+        float wayY = sincos(n * 2.0 * M_PI_F + U.warpPhase, wayX);
+        tuv += 0.12 * (n - 0.25) * float2(wayX, wayY);
 
         float3 colLav = float3(U.c1r, U.c1g, U.c1b);
         float3 colOrg = float3(U.c2r, U.c2g, U.c2b);
@@ -113,6 +124,10 @@ enum Shader {
         float3 layer1 = mix(colDark, colOrg, smoothstep(edge0, edge1, blendX));
         float3 layer2 = mix(colOrg, colLav, smoothstep(edge0, edge1, blendX));
         float3 col = mix(layer1, layer2, smoothstep(v0, v1, tuv.y));
+        // Duskbloom's own: the light settles towards the dark colour at the
+        // canvas's edges, like dusk.
+        float2 edge = (uv - 0.5) * float2(ratio, 1.0);
+        col = mix(col, colDark, 0.35 * smoothstep(0.35, 0.95, length(edge) / max(ratio, 1.0) * 1.6));
 
         uint2 gp = uint2(in.position.xy) + U.grainSeed;
         float grain = float(pcg2d(gp).x) * (1.0 / 4294967296.0);

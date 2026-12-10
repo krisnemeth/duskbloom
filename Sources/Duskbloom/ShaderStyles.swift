@@ -14,6 +14,10 @@
 // - Soft Aurora's sin() hash is an integer hash; Soft Aurora draws its two
 //   palette colours as they are (no rainbow tint), so presets read true.
 // - Light mode is left out.
+// - Duskbloom's own additions, so each style is its own: Aurora's curtain
+//   leans and carries fine rays; Soft Aurora's bands tilt and sway; Orb's
+//   ring breathes out of round, with a second highlight running the other
+//   way; Blinds' slats lean.
 
 extension Shader {
     static let styles = """
@@ -120,7 +124,8 @@ extension Shader {
             float warp = snoise2(float2(X * 0.45 * scale + pace * 0.02 + seed, pace * 0.05 + seed));
             float wave = snoise2(float2(X * 0.75 * scale + warp * 0.35 - pace * 0.03 + seed, pace * 0.07 - seed)) * 0.72
                 + snoise2(float2(X * 1.6 * scale + warp * 0.5 + pace * 0.04 - seed, pace * 0.1 + seed * 0.5)) * 0.28;
-            float hem = height + layer * 0.07 + wave * 0.15 * amplitude;
+            // Duskbloom's own: the curtain leans, slowly, rather than lying level.
+            float hem = height + layer * 0.07 + wave * 0.15 * amplitude + 0.06 * X * sin(pace * 0.021 + 0.8);
 
             float soft = (0.04 + blend * 0.16) * (1.0 + layer * 0.9);
             float rise = hem - y;
@@ -128,7 +133,10 @@ extension Shader {
             float high = 0.26 + soft * 0.6;
             float body = pow(smoother(low, high, rise), 1.5 + glowAmount * 0.6);
             float lobes = 0.86 + 0.14 * snoise2(float2(X * 0.9 * scale - pace * 0.025 + seed, y * 0.3 + pace * 0.04));
-            float alpha = clamp(body * lobes * (layer < 0.5 ? 1.0 : 0.32 / layer), 0.0, 1.0);
+            // Duskbloom's own: fine vertical rays, like an aurora's folds,
+            // strongest in the curtain's upper reaches.
+            float rays = 0.9 + 0.1 * snoise2(float2(X * 7.0 * scale + warp * 2.0, pace * 0.06 + seed));
+            float alpha = clamp(body * lobes * mix(1.0, rays, smoothstep(0.0, 0.3, rise)) * (layer < 0.5 ? 1.0 : 0.32 / layer), 0.0, 1.0);
 
             float3 tint = auroraRamp(u + 0.05 * sin(pace * 0.08 + layer * 2.3) + layer * 0.1 + max(rise, 0.0) * 0.05, s0, s1, s2);
             glow = 1.0 - (1.0 - glow) * (1.0 - tint * alpha);
@@ -202,7 +210,9 @@ extension Shader {
             amp *= octaveDecay;
             freq *= 2.0;
         }
-        float yBand = uv.y * 10.0 - bandHeight * 10.0;
+        // Duskbloom's own: each band tilts and sways across the screen.
+        float tilt = 0.07 * sin(t * 0.9 + bandHeight * 9.0) * (uv.x - 0.9) + 0.025 * sin(uv.x * 2.2 + t * 1.3);
+        float yBand = uv.y * 10.0 - (bandHeight + tilt) * 10.0;
         return 0.3 * max(exp(bandSpread * (1.0 - 1.1 * abs(noiseVal + yBand))), 0.0);
     }
 
@@ -272,7 +282,9 @@ extension Shader {
         float d = distance(uv, head * r0);
         float lag = atan2(head.x * dir.y - head.y * dir.x, dot(dir, head));
         float trail = smoothstep(0.0, 0.35, lag) * exp(-max(lag, 0.0) * 2.6);
-        float v1 = light2(1.5, 5.0, d) + trail * 0.6;
+        // Duskbloom's own: a fainter highlight runs the other way round.
+        float2 head2 = float2(cos(-orbit * 0.6 + 2.6), sin(-orbit * 0.6 + 2.6));
+        float v1 = light2(1.5, 5.0, d) + trail * 0.6 + light2(0.55, 9.0, distance(uv, head2 * r0));
         v1 *= light1(1.0, 50.0, d0);
         float band = v0 * smoothstep(1.0, mix(0.6, 1.0, n0 * 0.5), len) * body;
         float heat = pow(clamp(band / 0.82, 0.0, 1.0), 3.0);
@@ -303,6 +315,8 @@ extension Shader {
         float2 frag = canvasPoint(in.position, U);
         float2 uv = (frag - res * 0.5) / min(res.x, res.y) * 2.0 / ORB_SIZE;
         float t = U.time;
+        // Duskbloom's own: the ring breathes a little out of round.
+        uv *= float2(1.0 + 0.035 * sin(t * 0.17), 1.0 - 0.035 * sin(t * 0.17));
         float3 bg = bgColor(U);
         float4 col = orbDraw(uv, t, t * 0.12, t * 0.25, color1(U), color2(U), color3(U), bg);
         float dither = (hash01(in.position.xy, U.grainSeed) - 0.5) / 255.0;
@@ -326,6 +340,7 @@ extension Shader {
     constant float BLINDS_SLAT_WIDTH = 110.0;   // points
     constant float BLINDS_SPOT_RADIUS = 1.2;
     constant float BLINDS_NOISE = 0.3;
+    constant float BLINDS_LEAN = 0.12;          // horizontal shift per point of height
 
     fragment float4 fblinds(VOut in [[stage_in]], constant Uniforms& U [[buffer(0)]]) {
         const float shine = 0.4, relief = 0.5, glowAmount = 0.4, sway = 0.35;
@@ -335,8 +350,10 @@ extension Shader {
         float time = U.time;
 
         float count = max(1.0, round(res.x / BLINDS_SLAT_WIDTH));
-        float stripePhase = uv0.x * count;
-        float3 base = blindsGradient(uv0.x, color1(U), color2(U), color3(U));
+        // Duskbloom's own: the slats lean, about 7° off vertical.
+        float across = uv0.x + BLINDS_LEAN * (frag.y - 0.5 * res.y) / res.x;
+        float stripePhase = across * count;
+        float3 base = blindsGradient(across, color1(U), color2(U), color3(U));
 
         // The spotlight wanders where the pointer would be.
         float2 light = res * float2(0.5 + 0.28 * sin(time * 0.11), 0.5 + 0.22 * sin(time * 0.083 + 1.3));

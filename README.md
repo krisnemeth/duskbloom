@@ -168,6 +168,11 @@ in double precision. Without that, single-precision floats lose the
 precision to animate smoothly after a few hours. The other styles run on a
 clock that plays back and forth over an hour, for the same reason. `sin()`-based
 hashes are replaced with integer (PCG) hashes, which are exact and cheaper.
+Each style also has changes of Duskbloom's own, so none is a copy of its
+original: Grainient's bands curl under a second, noise-driven warp and fall
+to the dark colour at the edges; Aurora's curtain leans and carries fine
+rays; Soft Aurora's bands tilt and sway; Orb's ring breathes out of round,
+with a second highlight running the other way; and Blinds' slats lean.
 
 | File | What it does |
 | --- | --- |
